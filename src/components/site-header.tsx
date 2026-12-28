@@ -9,16 +9,22 @@ export async function SiteHeader() {
       <Link className="wordmark" href="/" aria-label="Loopwear home">
         loop<span className="wordmark-accent">wear</span>
       </Link>
-      <span className="header-label">From your closet to someone else’s next look.</span>
+      <span className="header-tagline">From your closet to someone else’s next look.</span>
       {session ? (
-        <nav aria-label="Menu akun" className="header-label" style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-          <Link href="/orders">Pesanan</Link>
+        <nav aria-label="Menu akun" className="header-menu">
+          <Link href="/explore">Collection</Link>
           {session.user.roles.includes("OWNER") && <Link href="/owner">Dashboard pemilik</Link>}
           {session.user.roles.includes("ADMIN") && <Link href="/admin">Admin</Link>}
-          <Link href="/profile">Profil</Link>
+          <Link href="/orders">Pesanan</Link>
           <LogoutButton />
         </nav>
-      ) : <Link className="eyebrow" href="/login">Login</Link>}
+      ) : (
+        <nav aria-label="Menu utama" className="header-menu">
+          <Link href="/explore">Collection</Link>
+          <Link href="/#how-it-works">About</Link>
+          <Link href="/login">Login</Link>
+        </nav>
+      )}
     </header>
   );
 }

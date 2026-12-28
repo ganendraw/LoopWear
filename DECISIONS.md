@@ -18,3 +18,13 @@
 
 - Nilai seed bisnis awal mengikuti PRD: komisi 15%, denda harian 1× harga harian, jeda cuci 1 hari, dan minimum sewa 1 hari.
 - Foto/GLB, Midtrans, Cloudinary, Resend produksi, dan Google OAuth baru bisa diverifikasi setelah pemilik proyek menyediakan akun/kunci untuk fase yang menggunakannya.
+
+## Fase 2
+
+- **Landing dan katalog publik:** hero, kategori, rail, FAQ, CTA, dan produk dibaca dari PostgreSQL. Seed lokal menyediakan 24 item, 6 kategori, dan 13 bagian konten. Foto asli belum disediakan, jadi semua gambar produk memakai SVG buatan proyek dengan penanda placeholder yang terlihat.
+- **ClothingRail:** rail menampilkan maksimal empat item unggulan. Hover, fokus keyboard, dan tap mengubah tampilan angle menjadi front; panah serta swipe menggeser daftar. Semua animasi menghormati `prefers-reduced-motion`.
+- **Filter tanggal:** filter explore menyingkirkan item yang memiliki rentang `Availability` bertabrakan. Reservasi belum dihitung sampai fase booking, dan kalender owner/detail baru dilanjutkan setelah alur ketersediaan fase 3–4.
+- **Konten sosial:** testimonial seed diberi label “Konten contoh”; bukan testimoni pengguna sungguhan.
+- **Foto placeholder:** aset SVG kategori asli disimpan di `public/placeholders/`; tidak mengambil logo, teks, atau foto dari referensi visual.
+- **Login dari detail:** `callbackURL` diterima hanya bila berupa path relatif satu-origin (`/…`, bukan `//…`), lalu dipakai untuk email dan Google sign-in.
+- **Verifikasi UI:** screenshot Firefox headless ditinjau pada viewport 360 px untuk `/`, `/explore`, dan `/item/sample-01`; homepage, explore, dan item juga memberi HTTP 200 pada server lokal.

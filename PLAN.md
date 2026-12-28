@@ -13,13 +13,14 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Kerjakan satu fase per g
   - [x] `.env.example`; `.env` lokal di-ignore Git dan tidak masuk commit.
   - [x] Jalankan lint, typecheck, test, build; semua lolos pada verifikasi akhir fase.
   - [x] Perbarui `PLAN.md` dan `DECISIONS.md`; commit fitur fase ini.
-- [ ] **Fase 2 — Katalog**
-  - [ ] Landing dengan section, kategori, produk unggulan, FAQ, testimoni, dan footer berbasis database/CMS.
-  - [ ] `ClothingRail` empat item, efek angle→front, kontrol keyboard/tap/swipe, reduced motion, dan data item dari database.
-  - [ ] Explore: pencarian, filter, sorting, pagination, tanggal tersedia; filter tersimpan di URL.
-  - [ ] Detail item: galeri, Front/Back, zoom, ukuran, kondisi, kalender, pemilik, ulasan, produk serupa; placeholder foto yang jelas jika foto belum tersedia.
-  - [ ] Pastikan layout berfungsi pada lebar 360 px.
-  - [ ] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+- [x] **Fase 2 — Katalog**
+  - [x] Landing dengan hero, ClothingRail, kategori, produk unggulan, FAQ, konten contoh berlabel, CTA pemilik, dan footer; konten bisnis dibaca dari database.
+  - [x] `ClothingRail` empat item, angle→front saat hover/fokus/tap, kontrol panah, swipe/scroll horizontal, reduced motion, dan data item dari database.
+  - [x] Explore: pencarian, filter kategori/ukuran/warna/harga/kota/tanggal, sorting, pagination; filter tersimpan di URL.
+  - [x] Detail item dengan galeri Front/Back, zoom, ukuran, kondisi, harga/deposit, pemilik, dan produk serupa; ilustrasi placeholder diberi label.
+  - [x] Tinjau screenshot Firefox pada 360 px untuk landing, explore, dan detail.
+  - [x] Lint, typecheck, test, build, dan HTTP smoke test; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+  - [ ] Kalender detail dan ulasan menunggu alur ketersediaan/booking fase 3–4 dan ulasan fase 6.
 - [ ] **Fase 3 — Pemilik**
   - [ ] Form listing bertahap dengan draft, validasi server Zod, upload foto aman, dan kalender ketersediaan/blokir.
   - [ ] Dashboard pemilik untuk daftar dan status pakaian/pesanan.
@@ -57,15 +58,16 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Kerjakan satu fase per g
 
 ```text
 .
-├── app/                         # App Router, route groups, halaman, route handlers
-│   ├── (public)/                # Landing, katalog, detail, halaman informasi
+├── src/app/                     # App Router, route groups, halaman, route handlers
 │   ├── (auth)/                  # Login, register, forgot/reset password
-│   ├── (renter)/                # Checkout, orders, wishlist, profile
+│   ├── explore/                 # Katalog dan filter URL
+│   ├── item/[slug]/             # Detail pakaian
 │   ├── owner/                   # Dashboard/listing/booking/earnings pemilik
 │   ├── admin/                   # Admin panel
 │   └── api/                     # Auth, webhook, dan endpoint yang diperlukan
-├── components/                  # Komponen UI, layout, ClothingRail, form
-├── lib/                         # Auth, DB, validasi, otorisasi, state machine, pricing
+├── src/components/              # UI, layout, ClothingRail, galeri, form
+├── src/lib/                     # Auth, DB, katalog, validasi, otorisasi, pricing
+├── src/generated/prisma/        # Prisma Client hasil generate (tidak diedit manual)
 ├── prisma/                      # schema.prisma, migrations, seed
 ├── public/                      # Aset lokal non-rahasia dan placeholder yang diberi label
 ├── tests/                       # Unit/integrasi dan Playwright E2E
@@ -100,5 +102,6 @@ Variabel opsional diberi keterangan agar pengembangan lokal tanpa integrasi belu
 | `NEXT_PUBLIC_APP_URL` | URL publik untuk tautan, metadata, dan redirect | 1 |
 | `SEED_ADMIN_EMAIL` | Email admin awal untuk seed lokal | 1 |
 | `SEED_ADMIN_PASSWORD` | Password admin awal lokal; wajib diganti dan tidak boleh menjadi kredensial produksi tertanam | 1 |
+| `SEED_DEMO_PASSWORD` | Password bersama akun demo lokal untuk seed idempoten | 1 |
 
 Kebutuhan dan nama final akan diverifikasi terhadap dokumentasi resmi library/provider saat fase terkait dikerjakan. Kunci privat tidak boleh memakai prefix `NEXT_PUBLIC_`.

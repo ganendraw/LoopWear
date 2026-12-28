@@ -11,9 +11,10 @@ type AuthFormProps = {
   mode: AuthMode;
   token?: string;
   googleEnabled?: boolean;
+  callbackURL?: string;
 };
 
-export function AuthForm({ mode, token, googleEnabled = false }: AuthFormProps) {
+export function AuthForm({ mode, token, googleEnabled = false, callbackURL = "/auth/continue" }: AuthFormProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,7 +35,7 @@ export function AuthForm({ mode, token, googleEnabled = false }: AuthFormProps) 
           name,
           email,
           password,
-          callbackURL: "/auth/continue",
+          callbackURL,
         });
         if (result.error) throw new Error("Pendaftaran belum berhasil. Periksa data lalu coba lagi.");
         setSuccess(true);
@@ -43,10 +44,10 @@ export function AuthForm({ mode, token, googleEnabled = false }: AuthFormProps) 
         const result = await authClient.signIn.email({
           email,
           password,
-          callbackURL: "/auth/continue",
+          callbackURL,
         });
         if (result.error) throw new Error("Email atau password tidak cocok, atau email belum diverifikasi.");
-        router.push("/auth/continue");
+        router.push(callbackURL);
         router.refresh();
       } else if (mode === "forgot") {
         const result = await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" });
@@ -112,7 +113,7 @@ export function AuthForm({ mode, token, googleEnabled = false }: AuthFormProps) 
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            const result = await authClient.signIn.social({ provider: "google", callbackURL: "/auth/continue" });
+            const result = await authClient.signIn.social({ provider: "google", callbackURL });
             if (result.error) setMessage("Google sign-in belum tersedia. Coba masuk dengan email dan password.");
             setBusy(false);
           }}

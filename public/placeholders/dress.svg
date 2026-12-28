@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Ilustrasi placeholder dress</title><desc id="desc">Gambar contoh untuk menggantikan foto produk dress.</desc>
+  <rect width="800" height="1000" fill="#e6dfd3"/><circle cx="630" cy="180" r="170" fill="#d2d9ec"/>
+  <path d="M400 110c-43 0-77 35-77 78 0 21 8 40 23 54l-130 65 79 97 36-20-53 379c-4 39 23 73 62 79 39 7 76 10 111 10s72-3 111-10c39-6 66-40 62-79l-53-379 36 20 79-97-130-65c15-14 23-33 23-54 0-43-34-78-77-78-20 0-39 8-53 22-14-14-33-22-52-22Z" fill="#34506f"/>
+  <path d="m400 132 40 105-40 32-40-32 40-105Z" fill="#d8b19c"/><path d="M308 410c58 38 126 38 184 0" fill="none" stroke="#e5c1ad" stroke-width="8"/>
+  <rect x="210" y="835" width="380" height="54" rx="27" fill="#f3f1eb"/><text x="400" y="870" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" letter-spacing="3" fill="#27252c">ILUSTRASI PLACEHOLDER</text>
+</svg>

@@ -101,13 +101,43 @@ model Item {
   condition    String
   pricePerDay  Int
   deposit      Int
+  color        String   @default("Multi")
+  measurements Json?
   status       String   @default("DRAFT")
   placeholder  Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  images       ItemImage[]
+  availability Availability[]
 
   @@index([ownerId, status])
   @@index([categoryId, status])
+}
+
+model ItemImage {
+  id          String   @id @default(cuid())
+  itemId      String
+  item        Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  url         String
+  view        String
+  order       Int      @default(0)
+  placeholder Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@unique([itemId, view])
+  @@index([itemId, order])
+}
+
+model Availability {
+  id        String   @id @default(cuid())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  startDate DateTime
+  endDate   DateTime
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([itemId, startDate, endDate])
 }
 
 model ContentSection {

@@ -3,12 +3,12 @@ import { getEnvironment } from "../src/lib/env";
 import { prisma } from "../src/lib/prisma";
 
 const categories = [
-  { name: "Dress", slug: "dress" },
-  { name: "Outerwear", slug: "outerwear" },
-  { name: "Formal", slug: "formal" },
-  { name: "Costume", slug: "costume" },
-  { name: "Traditional", slug: "traditional" },
-  { name: "Set & Co-ord", slug: "set-coord" },
+  { name: "Dress", slug: "dress", image: "/placeholders/dress.svg" },
+  { name: "Outerwear", slug: "outerwear", image: "/placeholders/outerwear.svg" },
+  { name: "Formal", slug: "formal", image: "/placeholders/formal.svg" },
+  { name: "Costume", slug: "costume", image: "/placeholders/costume.svg" },
+  { name: "Traditional", slug: "traditional", image: "/placeholders/traditional.svg" },
+  { name: "Set & Co-ord", slug: "set-coord", image: "/placeholders/set-coord.svg" },
 ];
 
 const productNames = [
@@ -21,20 +21,20 @@ const productNames = [
 ];
 
 const demoUsers = [
-  { name: "Loopwear Owner 01", email: "owner1@example.test", roles: ["RENTER", "OWNER"] },
-  { name: "Loopwear Owner 02", email: "owner2@example.test", roles: ["RENTER", "OWNER"] },
-  { name: "Loopwear Owner 03", email: "owner3@example.test", roles: ["RENTER", "OWNER"] },
+  { name: "Loopwear Owner 01", email: "owner1@example.test", city: "Jakarta", roles: ["RENTER", "OWNER"] },
+  { name: "Loopwear Owner 02", email: "owner2@example.test", city: "Bandung", roles: ["RENTER", "OWNER"] },
+  { name: "Loopwear Owner 03", email: "owner3@example.test", city: "Yogyakarta", roles: ["RENTER", "OWNER"] },
   { name: "Loopwear Renter 01", email: "renter1@example.test", roles: ["RENTER"] },
   { name: "Loopwear Renter 02", email: "renter2@example.test", roles: ["RENTER"] },
   { name: "Loopwear Renter 03", email: "renter3@example.test", roles: ["RENTER"] },
 ];
 
-async function ensureSeedUser(input: { name: string; email: string; password: string; roles: string[] }) {
+async function ensureSeedUser(input: { name: string; email: string; password: string; roles: string[]; city?: string }) {
   const existing = await prisma.user.findUnique({ where: { email: input.email } });
   if (existing) {
     await prisma.user.update({
       where: { id: existing.id },
-      data: { name: input.name, roles: input.roles, status: "ACTIVE", emailVerified: true },
+      data: { name: input.name, roles: input.roles, status: "ACTIVE", emailVerified: true, city: input.city },
     });
     return;
   }
@@ -44,7 +44,7 @@ async function ensureSeedUser(input: { name: string; email: string; password: st
   if (!created) throw new Error(`Better Auth did not create the seed account ${input.email}.`);
   await prisma.user.update({
     where: { id: created.id },
-    data: { roles: input.roles, status: "ACTIVE", emailVerified: true },
+    data: { roles: input.roles, status: "ACTIVE", emailVerified: true, city: input.city },
   });
 }
 
@@ -69,7 +69,7 @@ async function seed() {
     categories.map((category, order) =>
       prisma.category.upsert({
         where: { slug: category.slug },
-        update: { name: category.name, active: true, order },
+        update: { name: category.name, image: category.image, active: true, order },
         create: { ...category, order },
       }),
     ),
@@ -79,12 +79,12 @@ async function seed() {
   );
 
   await Promise.all(
-    productNames.map((title, index) => {
+    productNames.map(async (title, index) => {
       const category = savedCategories[Math.floor(index / 4)];
       const owner = owners[index % owners.length];
       if (!category || !owner) throw new Error("Seed product references are incomplete.");
       const slug = `sample-${String(index + 1).padStart(2, "0")}`;
-      return prisma.item.upsert({
+      const item = await prisma.item.upsert({
         where: { slug },
         update: {
           title,
@@ -92,6 +92,8 @@ async function seed() {
           ownerId: owner.id,
           status: "PUBLISHED",
           placeholder: true,
+          color: ["Navy", "Ivory", "Rose", "Forest"][index % 4] ?? "Multi",
+          measurements: { chest: 92 + (index % 5) * 4, length: 108 + (index % 4) * 3 },
         },
         create: {
           title,
@@ -101,12 +103,27 @@ async function seed() {
           condition: "Baik",
           pricePerDay: 75000 + index * 5000,
           deposit: 200000 + index * 10000,
+          color: ["Navy", "Ivory", "Rose", "Forest"][index % 4] ?? "Multi",
+          measurements: { chest: 92 + (index % 5) * 4, length: 108 + (index % 4) * 3 },
           categoryId: category.id,
           ownerId: owner.id,
           status: "PUBLISHED",
           placeholder: true,
         },
       });
+      const views = ["ANGLE", "FRONT", "BACK"];
+      await Promise.all(views.map((view, order) => prisma.itemImage.upsert({
+        where: { itemId_view: { itemId: item.id, view } },
+        update: { url: category.image ?? "/placeholders/dress.svg", order, placeholder: true },
+        create: {
+          itemId: item.id,
+          url: category.image ?? "/placeholders/dress.svg",
+          view,
+          order,
+          placeholder: true,
+        },
+      })));
+      return item;
     }),
   );
 
@@ -115,8 +132,8 @@ async function seed() {
     update: {
       data: {
         eyebrow: "Loopwear · Rental wardrobe",
-        title: "Wear it. Pass it on.",
-        description: "Temukan pakaian untuk momen berikutnya, atau bagikan potongan favorit dari lemari Anda.",
+        title: "Satu pakaian,\nbanyak cerita",
+        description: "Sewa outfit pilihan dari lemari komunitas untuk momenmu berikutnya. Setelah dipakai, teruskan ceritanya.",
         image: null,
         placeholder: true,
       },
@@ -128,8 +145,8 @@ async function seed() {
       order: 0,
       data: {
         eyebrow: "Loopwear · Rental wardrobe",
-        title: "Wear it. Pass it on.",
-        description: "Temukan pakaian untuk momen berikutnya, atau bagikan potongan favorit dari lemari Anda.",
+        title: "Satu pakaian,\nbanyak cerita",
+        description: "Sewa outfit pilihan dari lemari komunitas untuk momenmu berikutnya. Setelah dipakai, teruskan ceritanya.",
         image: null,
         placeholder: true,
       },
@@ -163,6 +180,58 @@ async function seed() {
       }),
     ),
   );
+
+  const faqEntries = [
+    { question: "Bagaimana cara menyewa pakaian?", answer: "Pilih pakaian dan tanggal yang tersedia, ajukan permintaan, lalu bayar setelah pemilik menyetujui." },
+    { question: "Kapan kontak pemilik ditampilkan?", answer: "Kontak kedua pihak ditampilkan setelah pembayaran terkonfirmasi." },
+    { question: "Apa yang terjadi dengan deposit?", answer: "Deposit dicatat terpisah dari biaya sewa dan dikembalikan setelah pakaian selesai diperiksa." },
+    { question: "Bisa menjadi penyewa dan pemilik?", answer: "Bisa. Satu akun Loopwear dapat menyewa sekaligus mendaftarkan pakaian." },
+  ];
+  await Promise.all(
+    faqEntries.map((data, index) =>
+      prisma.contentSection.upsert({
+        where: { id: `landing-faq-${index + 1}` },
+        update: { data },
+        create: {
+          id: `landing-faq-${index + 1}`,
+          page: "/",
+          type: "faq",
+          order: index,
+          data,
+          visible: true,
+          status: "PUBLISHED",
+        },
+      }),
+    ),
+  );
+
+  await prisma.contentSection.upsert({
+    where: { id: "landing-testimonial-example" },
+    update: { data: { label: "Konten contoh", quote: "Pakaian favorit bisa punya lebih banyak cerita saat dipakai bersama komunitas.", author: "Contoh anggota Loopwear", placeholder: true } },
+    create: {
+      id: "landing-testimonial-example",
+      page: "/",
+      type: "testimonial",
+      order: 0,
+      data: { label: "Konten contoh", quote: "Pakaian favorit bisa punya lebih banyak cerita saat dipakai bersama komunitas.", author: "Contoh anggota Loopwear", placeholder: true },
+      visible: true,
+      status: "PUBLISHED",
+    },
+  });
+
+  await prisma.contentSection.upsert({
+    where: { id: "landing-owner-cta" },
+    update: { data: { eyebrow: "Untuk pemilik lemari", title: "Beri pakaianmu putaran berikutnya.", description: "Daftarkan pakaian, tentukan harga, dan kelola tanggal sewanya.", action: "Mulai jadi pemilik" } },
+    create: {
+      id: "landing-owner-cta",
+      page: "/",
+      type: "owner-cta",
+      order: 0,
+      data: { eyebrow: "Untuk pemilik lemari", title: "Beri pakaianmu putaran berikutnya.", description: "Daftarkan pakaian, tentukan harga, dan kelola tanggal sewanya.", action: "Mulai jadi pemilik" },
+      visible: true,
+      status: "PUBLISHED",
+    },
+  });
 
   await prisma.themeSetting.upsert({
     where: { id: "default" },

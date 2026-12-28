@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Ilustrasi placeholder traditional</title><desc id="desc">Gambar contoh untuk menggantikan foto busana tradisional.</desc>
+  <rect width="800" height="1000" fill="#e8e2d5"/><path d="M110 0h580v1000H110z" fill="#e1d8c6"/><circle cx="622" cy="206" r="145" fill="#d0d8c7"/>
+  <path d="M400 120c-47 0-83 38-83 84 0 19 6 37 19 51l-121 68 73 91 47-34-42 381c-4 43 25 80 67 87 30 5 58 8 86 8s56-3 86-8c42-7 71-44 67-87l-42-381 47 34 73-91-121-68c13-14 19-32 19-51 0-46-36-84-83-84-17 0-33 5-46 14-13-9-29-14-46-14Z" fill="#875c42"/>
+  <path d="m317 255 83 101 83-101-45 177 45 193-83 177-83-177 45-193-45-177Z" fill="#b47d55"/><path d="M317 255h166M355 432h90m-111 193h132" stroke="#e3bd7c" stroke-width="7"/>
+  <rect x="210" y="835" width="380" height="54" rx="27" fill="#f3f1eb"/><text x="400" y="870" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" letter-spacing="3" fill="#27252c">ILUSTRASI PLACEHOLDER</text>
+</svg>

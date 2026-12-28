@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Ilustrasi placeholder set dan co-ord</title><desc id="desc">Gambar contoh untuk menggantikan foto set pakaian.</desc>
+  <rect width="800" height="1000" fill="#e2e3e8"/><circle cx="184" cy="190" r="150" fill="#c9d0df"/>
+  <path d="m400 120 96 43 96 44 58 79-78 67-45-37 39 242H234l39-242-45 37-78-67 58-79 96-44 96-43Z" fill="#5b6482"/>
+  <path d="M280 403h240l-13 77-56 10-10 234-41 124-41-124-10-234-56-10-13-77Z" fill="#343d5a"/>
+  <path d="M400 126v276m-92-183 92 58 92-58" fill="none" stroke="#dfc59b" stroke-width="8"/><path d="M282 520h236" stroke="#dfc59b" stroke-width="8"/>
+  <rect x="210" y="835" width="380" height="54" rx="27" fill="#f3f1eb"/><text x="400" y="870" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" letter-spacing="3" fill="#27252c">ILUSTRASI PLACEHOLDER</text>
+</svg>
