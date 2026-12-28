@@ -30,13 +30,13 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Kerjakan satu fase per g
   - [x] Dashboard pemilik dan halaman antrean moderasi admin.
   - [x] Moderasi setujui/tolak dengan alasan dan audit log; publik hanya membaca status `PUBLISHED`.
   - [x] Lint, typecheck, test, build, dan pemeriksaan HTTP tanpa sesi; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
-- [ ] **Fase 4 — Booking**
-  - [ ] Pengajuan booking dan perhitungan Rupiah integer dengan snapshot tarif/komisi.
-  - [ ] Satu modul state machine tervalidasi dan otorisasi peran/kepemilikan pada setiap server action/handler.
-  - [ ] Anti double-booking lewat exclusion constraint PostgreSQL pada rentang tanggal dan migrasi SQL.
-  - [ ] Persetujuan pemilik, ongkir manual, expiry, pembatalan, dan halaman pesanan.
-  - [ ] Uji dua booking bentrok: paling banyak satu berhasil.
-  - [ ] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+- [x] **Fase 4 — Booking**
+  - [x] Pengajuan sewa bertanggal, tanggal blokir dihormati, harga/komisi/deposit disimpan sebagai integer snapshot.
+  - [x] Modul state machine tunggal dan validasi otorisasi sesi/kepemilikan pada aksi penyewa/pemilik.
+  - [x] Exclusion constraint PostgreSQL `btree_gist` mencegah rentang tanggal aktif bentrok, termasuk request bersamaan.
+  - [x] Persetujuan/penolakan pemilik, ongkir manual, timeout 24 jam untuk keputusan/2 jam untuk bayar, pembatalan sebelum bayar, daftar dan detail pesanan.
+  - [x] Uji insert dua booking tumpang tindih dalam transaksi lokal: booking kedua ditolak; semua fixture di-rollback.
+  - [x] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
 - [ ] **Fase 5 — Payment**
   - [ ] Midtrans Snap sandbox dibuat server-side dengan nominal dari server.
   - [ ] Webhook signature, pencocokan order/nominal, idempotensi, dan perubahan status hanya melalui webhook tervalidasi.

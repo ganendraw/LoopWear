@@ -7,6 +7,20 @@ datasource db {
   provider = "postgresql"
 }
 
+enum BookingStatus {
+  REQUESTED
+  APPROVED
+  PAID
+  HANDED_OVER
+  RETURNED
+  COMPLETED
+  REJECTED
+  EXPIRED
+  CANCELLED
+  OVERDUE
+  DISPUTED
+}
+
 model User {
   id            String    @id
   name          String
@@ -22,6 +36,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   items         Item[]
+  renterBookings Booking[] @relation("BookingRenter")
 
   @@index([status])
 }
@@ -110,9 +125,39 @@ model Item {
   updatedAt    DateTime @updatedAt
   images       ItemImage[]
   availability Availability[]
+  bookings     Booking[]
 
   @@index([ownerId, status])
   @@index([categoryId, status])
+}
+
+model Booking {
+  id                  String        @id @default(cuid())
+  code                String        @unique
+  itemId              String
+  item                Item          @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  renterId            String
+  renter              User          @relation("BookingRenter", fields: [renterId], references: [id], onDelete: Restrict)
+  startDate           DateTime      @db.Timestamp(3)
+  endDate             DateTime      @db.Timestamp(3)
+  status              BookingStatus @default(REQUESTED)
+  deliveryMethod      String
+  decisionReason      String?
+  pricePerDaySnapshot Int
+  rentFee             Int
+  deposit             Int
+  shippingFee         Int           @default(0)
+  commissionRate      Int
+  commission          Int
+  ownerAmount         Int
+  total               Int
+  expiresAt           DateTime      @db.Timestamp(3)
+  createdAt           DateTime      @default(now()) @db.Timestamp(3)
+  updatedAt           DateTime      @updatedAt @db.Timestamp(3)
+
+  @@index([renterId, status, createdAt])
+  @@index([itemId, status, startDate, endDate])
+  @@index([status, expiresAt])
 }
 
 model ItemImage {

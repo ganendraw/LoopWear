@@ -37,3 +37,12 @@
 - **Cloudinary produksi:** backend mengunggah via HTTPS Basic Auth dan `CLOUDINARY_API_SECRET` tidak pernah sampai ke browser. Semua `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, dan `CLOUDINARY_API_SECRET` harus disediakan berpasangan; tanpa ketiganya upload non-lokal menolak dengan pesan konfigurasi.
 - **Privasi upload:** hanya PNG/WebP tervalidasi dari header file, maksimum 5 MB per file dan 15 MB per request; pembersih metadata menghapus EXIF/XMP/ICC dan metadata teks umum. Batas 12 request upload per jam per user memakai tabel `RateLimit`.
 - **Kalender pemilik:** `Availability` dipakai untuk rentang blok manual. Booking aktif belum ada, sehingga benturan booking level database diselesaikan di fase 4.
+
+## Fase 4
+
+- **Rentang sewa tanggal inklusif:** input kalender adalah tanggal sipil; booking menyimpan batas hari UTC pada timestamp tanpa waktu lokal. Constraint memakai `tsrange(startDate, endDate + interval '1 day', '[)')`, sehingga hari akhir ikut dikunci.
+- **Batas approval/pembayaran:** permintaan memiliki 24 jam untuk keputusan pemilik. Approval menetapkan tenggat pembayaran 2 jam. Expiry dievaluasi pada pemuatan halaman pesanan/pemilik dan sebelum request/block kalender baru; deploy terjadwal disiapkan pada fase 8.
+- **Status aktif penahan tanggal:** `REQUESTED`, `APPROVED`, `PAID`, `HANDED_OVER`, `RETURNED`, `OVERDUE`, dan `DISPUTED` menahan tanggal. `REJECTED`, `EXPIRED`, `CANCELLED`, dan `COMPLETED` melepaskannya.
+- **Pengiriman manual:** penyewa memilih ambil sendiri atau kirim. Pemilik menetapkan ongkir ketika menyetujui permintaan; ongkir dan semua harga tetap integer Rupiah. Biaya sewa, deposit, komisi, bagian pemilik, dan total disimpan sebagai snapshot.
+- **Pembatalan:** fase ini menyediakan batal untuk `REQUESTED`/`APPROVED`; refund pembatalan yang sudah dibayar menunggu integrasi payment/refund di fase 5–6.
+- **Uji exclusion:** transaksi sementara memasukkan booking dengan rentang bertumpuk terhadap item demo, PostgreSQL menolak insert kedua, dan savepoint mengembalikan semua fixture tanpa perubahan permanen.

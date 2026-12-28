@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { createBookingAction } from "@/app/actions/bookings";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { getActiveSession } from "@/lib/authorization";
 import { getCatalogItem, getFeaturedItems } from "@/lib/catalog";
-import { formatRupiah } from "@/lib/format";
+import { todayInJakarta } from "@/lib/bookings";
+import { formatCalendarDate, formatRupiah } from "@/lib/format";
 
-type ItemPageProps = { params: Promise<{ slug: string }> };
+type ItemPageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ bookingError?: string }> };
 
 export async function generateMetadata({ params }: ItemPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -21,8 +25,8 @@ export async function generateMetadata({ params }: ItemPageProps): Promise<Metad
   };
 }
 
-export default async function ItemPage({ params }: ItemPageProps) {
-  const { slug } = await params;
+export default async function ItemPage({ params, searchParams }: ItemPageProps) {
+  const [{ slug }, query, session] = await Promise.all([params, searchParams, getActiveSession()]);
   const item = await getCatalogItem(slug);
   if (!item) notFound();
 
@@ -54,8 +58,12 @@ export default async function ItemPage({ params }: ItemPageProps) {
               ))
             )}
           </div>
-          <div className="detail-note"><span className="note-mark">i</span><p>Kalender ketersediaan dan pemesanan aktif akan tampil setelah alur booking siap.</p></div>
-          <Link className="detail-cta" href={`/login?callbackURL=${encodeURIComponent(`/item/${item.slug}`)}`}>Masuk untuk menyewa <span aria-hidden="true">↗</span></Link>
+          <section className="booking-panel" aria-labelledby="booking-heading">
+            <span className="eyebrow">Pilih tanggal sewa</span><h2 id="booking-heading">Bawa look ini ke momenmu<span>.</span></h2>
+            {query.bookingError && <p aria-live="polite" className="owner-error">{query.bookingError}</p>}
+            {session?.user.id === item.owner.id ? <p className="detail-note">Kamu pemilik pakaian ini. Gunakan akun penyewa lain untuk mengajukan booking.</p> : session && !session.user.emailVerified ? <Link className="detail-cta" href="/verify-email">Verifikasi email untuk menyewa ↗</Link> : session && session.user.roles.includes("RENTER") ? <form action={createBookingAction.bind(null, item.id, item.slug)} className="booking-form"><label>Mulai<input min={todayInJakarta()} name="startDate" required type="date" /></label><label>Selesai<input min={todayInJakarta()} name="endDate" required type="date" /></label><label>Serah terima<select defaultValue="PICKUP" name="deliveryMethod"><option value="PICKUP">Ambil sendiri</option><option value="DELIVERY">Dikirim (ongkir dikonfirmasi pemilik)</option></select></label><p>Harga dan deposit dikunci saat pengajuan. Ongkir dikonfirmasi pemilik sebelum pembayaran.</p><Button className="booking-submit" size="lg" type="submit">Ajukan sewa <span aria-hidden="true">↗</span></Button></form> : <Link className="detail-cta" href={`/login?callbackURL=${encodeURIComponent(`/item/${item.slug}`)}`}>Masuk untuk menyewa <span aria-hidden="true">↗</span></Link>}
+          </section>
+          {item.availability.length > 0 && <section className="detail-availability"><span className="eyebrow">Jadwal pemilik</span><h2>Tanggal yang sedang diblokir</h2><ul>{item.availability.map((block, index) => <li key={`${block.startDate.toISOString()}-${index}`}>{formatCalendarDate(block.startDate)} – {formatCalendarDate(block.endDate)}</li>)}</ul></section>}
           <p className="placeholder-disclosure">{item.placeholder ? "Gambar di atas adalah ilustrasi contoh. Foto produk asli belum diunggah." : "Foto produk dari pemilik Loopwear."}</p>
         </div>
       </section>

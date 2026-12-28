@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRole } from "@/lib/authorization";
+import { expireDueBookings } from "@/lib/bookings";
 import { prisma } from "@/lib/prisma";
 
 const createItemSchema = z.object({
@@ -85,16 +86,25 @@ export async function submitOwnerItemAction(itemId: string): Promise<void> {
 export async function addAvailabilityBlockAction(itemId: string, formData: FormData): Promise<void> {
   const session = await requireRole("OWNER");
   if (!session.user.emailVerified) redirect("/verify-email");
+  await expireDueBookings();
   const schema = z.object({ startDate: z.string().date(), endDate: z.string().date(), reason: z.string().trim().max(120).optional() });
   const parsed = schema.safeParse({ startDate: formData.get("startDate"), endDate: formData.get("endDate"), reason: formData.get("reason") || undefined });
   if (!parsed.success || (parsed.success && parsed.data.startDate > parsed.data.endDate)) redirect(`/owner/items/${itemId}?error=Rentang%20tanggal%20tidak%20valid`);
-  const item = await prisma.item.findFirst({ where: { id: itemId, ownerId: session.user.id }, select: { id: true } });
-  if (!item) redirect("/owner?error=Pakaian%20tidak%20ditemukan");
   const startDate = new Date(`${parsed.data.startDate}T00:00:00.000Z`);
   const endDate = new Date(`${parsed.data.endDate}T23:59:59.999Z`);
-  const overlap = await prisma.availability.findFirst({ where: { itemId, startDate: { lte: endDate }, endDate: { gte: startDate } }, select: { id: true } });
-  if (overlap) redirect(`/owner/items/${itemId}?error=Rentang%20tanggal%20bertumpuk`);
-  await prisma.availability.create({ data: { itemId, startDate, endDate, reason: parsed.data.reason || null } });
+  const outcome = await prisma.$transaction(async (tx) => {
+    const owned = await tx.$queryRaw<Array<{ id: string }>>`SELECT "id" FROM "Item" WHERE "id" = ${itemId} AND "ownerId" = ${session.user.id} FOR UPDATE`;
+    if (!owned.length) return "missing";
+    const overlap = await tx.availability.findFirst({ where: { itemId, startDate: { lte: endDate }, endDate: { gte: startDate } }, select: { id: true } });
+    if (overlap) return "overlap";
+    const booking = await tx.booking.findFirst({ where: { itemId, status: { in: ["REQUESTED", "APPROVED", "PAID", "HANDED_OVER", "RETURNED", "OVERDUE", "DISPUTED"] }, startDate: { lte: endDate }, endDate: { gte: startDate } }, select: { id: true } });
+    if (booking) return "booked";
+    await tx.availability.create({ data: { itemId, startDate, endDate, reason: parsed.data.reason || null } });
+    return "ok";
+  });
+  if (outcome === "missing") redirect("/owner?error=Pakaian%20tidak%20ditemukan");
+  if (outcome === "overlap") redirect(`/owner/items/${itemId}?error=Rentang%20tanggal%20bertumpuk`);
+  if (outcome === "booked") redirect(`/owner/items/${itemId}?error=Rentang%20tanggal%20sedang%20dipesan`);
   revalidatePath(`/owner/items/${itemId}`);
   revalidatePath("/explore");
   redirect(`/owner/items/${itemId}?notice=Jadwal%20berhasil%20diblokir`);

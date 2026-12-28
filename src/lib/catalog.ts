@@ -113,6 +113,6 @@ export async function getFeaturedItems(limit = 4): Promise<CatalogItem[]> {
   return prisma.item.findMany({ where: { status: "PUBLISHED" }, include: itemInclude, orderBy: { createdAt: "asc" }, take: limit });
 }
 
-export async function getCatalogItem(slug: string): Promise<CatalogItem | null> {
-  return prisma.item.findFirst({ where: { slug, status: "PUBLISHED" }, include: itemInclude });
+export async function getCatalogItem(slug: string) {
+  return prisma.item.findFirst({ where: { slug, status: "PUBLISHED" }, include: { ...itemInclude, availability: { orderBy: { startDate: "asc" }, select: { startDate: true, endDate: true } } } });
 }
