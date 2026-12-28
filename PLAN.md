@@ -21,11 +21,15 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Kerjakan satu fase per g
   - [x] Tinjau screenshot Firefox pada 360 px untuk landing, explore, dan detail.
   - [x] Lint, typecheck, test, build, dan HTTP smoke test; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
   - [ ] Kalender detail dan ulasan menunggu alur ketersediaan/booking fase 3–4 dan ulasan fase 6.
-- [ ] **Fase 3 — Pemilik**
-  - [ ] Form listing bertahap dengan draft, validasi server Zod, upload foto aman, dan kalender ketersediaan/blokir.
-  - [ ] Dashboard pemilik untuk daftar dan status pakaian/pesanan.
-  - [ ] Moderasi admin setujui/tolak dengan alasan; hanya item disetujui yang tampil publik.
-  - [ ] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+- [x] **Fase 3 — Pemilik**
+  - [x] Aktivasi peran pemilik dengan verifikasi email wajib.
+  - [x] Form listing draft dengan validasi server Zod untuk deskripsi, kategori, ukuran, pengukuran, harga, deposit, warna, dan kondisi.
+  - [x] Upload foto angle/front/back PNG/WebP, cek signature file, batas 5 MB, pembersihan EXIF/XMP/teks, dan limit upload per akun.
+  - [x] Penyimpanan upload lokal saat development dan dukungan Cloudinary server-side untuk non-lokal.
+  - [x] Kalender blokir milik sendiri; tanggal bentrok ditolak dan blok dapat dihapus.
+  - [x] Dashboard pemilik dan halaman antrean moderasi admin.
+  - [x] Moderasi setujui/tolak dengan alasan dan audit log; publik hanya membaca status `PUBLISHED`.
+  - [x] Lint, typecheck, test, build, dan pemeriksaan HTTP tanpa sesi; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
 - [ ] **Fase 4 — Booking**
   - [ ] Pengajuan booking dan perhitungan Rupiah integer dengan snapshot tarif/komisi.
   - [ ] Satu modul state machine tervalidasi dan otorisasi peran/kepemilikan pada setiap server action/handler.

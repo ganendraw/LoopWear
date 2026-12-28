@@ -12,9 +12,17 @@ const environmentSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
   SEED_ADMIN_EMAIL: z.string().email().optional(),
   SEED_ADMIN_PASSWORD: z.string().min(8).optional(),
   SEED_DEMO_PASSWORD: z.string().min(8).optional(),
+}).superRefine((value, context) => {
+  const cloudinary = [value.CLOUDINARY_CLOUD_NAME, value.CLOUDINARY_API_KEY, value.CLOUDINARY_API_SECRET];
+  if (cloudinary.some(Boolean) && !cloudinary.every(Boolean)) {
+    context.addIssue({ code: "custom", path: ["CLOUDINARY_CLOUD_NAME"], message: "Set all three Cloudinary variables or leave them empty." });
+  }
 });
 
 export type AppEnvironment = z.infer<typeof environmentSchema>;

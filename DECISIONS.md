@@ -28,3 +28,12 @@
 - **Foto placeholder:** aset SVG kategori asli disimpan di `public/placeholders/`; tidak mengambil logo, teks, atau foto dari referensi visual.
 - **Login dari detail:** `callbackURL` diterima hanya bila berupa path relatif satu-origin (`/…`, bukan `//…`), lalu dipakai untuk email dan Google sign-in.
 - **Verifikasi UI:** screenshot Firefox headless ditinjau pada viewport 360 px untuk `/`, `/explore`, dan `/item/sample-01`; homepage, explore, dan item juga memberi HTTP 200 pada server lokal.
+
+## Fase 3
+
+- **Aktivasi pemilik:** pengguna terdaftar dapat mengaktifkan peran `OWNER` sendiri setelah email diverifikasi. Aksi server membaca sesi dan menulis audit log; form tidak menerima user ID.
+- **Draft dan moderasi:** form membuat listing `DRAFT`; kirim untuk review hanya mengizinkan draft/rejected milik sesi dan mensyaratkan foto tampak depan non-placeholder. Admin hanya mengubah status `PENDING_REVIEW`; penolakan wajib disertai alasan, persetujuan saja mengubah status menjadi `PUBLISHED`.
+- **Upload lokal:** tanpa kunci Cloudinary, pengembangan memakai `public/uploads/<itemId>/` dengan nama UUID. Folder di-ignore Git. Simpanan lokal ini untuk dev satu mesin dan tidak persisten pada deployment serverless.
+- **Cloudinary produksi:** backend mengunggah via HTTPS Basic Auth dan `CLOUDINARY_API_SECRET` tidak pernah sampai ke browser. Semua `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, dan `CLOUDINARY_API_SECRET` harus disediakan berpasangan; tanpa ketiganya upload non-lokal menolak dengan pesan konfigurasi.
+- **Privasi upload:** hanya PNG/WebP tervalidasi dari header file, maksimum 5 MB per file dan 15 MB per request; pembersih metadata menghapus EXIF/XMP/ICC dan metadata teks umum. Batas 12 request upload per jam per user memakai tabel `RateLimit`.
+- **Kalender pemilik:** `Availability` dipakai untuk rentang blok manual. Booking aktif belum ada, sehingga benturan booking level database diselesaikan di fase 4.

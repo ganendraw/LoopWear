@@ -82,7 +82,7 @@ export default async function HomePage() {
 
       <section aria-labelledby="owner-cta-heading" className="owner-cta">
         <div><span className="eyebrow">{data.ownerCta.eyebrow}</span><h2 id="owner-cta-heading">{data.ownerCta.title}<span>.</span></h2><p>{data.ownerCta.description}</p></div>
-        <Link className={`${buttonVariants({ size: "lg", variant: "outline" })} owner-cta-button`} href="/register">{data.ownerCta.action} <span aria-hidden="true">↗</span></Link>
+        <Link className={`${buttonVariants({ size: "lg", variant: "outline" })} owner-cta-button`} href="/owner/start">{data.ownerCta.action} <span aria-hidden="true">↗</span></Link>
       </section>
 
       <footer className="site-footer"><Link className="wordmark" href="/">loop<span className="wordmark-accent">wear</span></Link><p>From your closet to someone else’s next look.</p><div><span>© Loopwear</span></div></footer>

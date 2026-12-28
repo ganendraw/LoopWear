@@ -104,6 +104,7 @@ model Item {
   color        String   @default("Multi")
   measurements Json?
   status       String   @default("DRAFT")
+  moderationReason String?
   placeholder  Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
