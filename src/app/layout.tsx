@@ -2,10 +2,21 @@ import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import "@/app/globals.css";
 import { getThemeTokens } from "@/lib/theme";
+import { SkipLink } from "@/components/skip-link";
 
 export const metadata: Metadata = {
   title: "Loopwear — From your closet to someone else’s next look.",
   description: "Loopwear menghubungkan pemilik pakaian dengan orang yang ingin menyewa untuk momen berikutnya.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  openGraph: {
+    title: "Loopwear — From your closet to someone else’s next look.",
+    description: "Temukan pakaian untuk momen berikutnya, atau bagikan pakaian dari lemari Anda.",
+    siteName: "Loopwear",
+    locale: "id_ID",
+    type: "website",
+    images: [{ url: "/og-loopwear.svg", width: 1200, height: 630, alt: "Loopwear, pakaian yang terus punya cerita" }],
+  },
+  twitter: { card: "summary_large_image", title: "Loopwear", description: "From your closet to someone else’s next look.", images: ["/og-loopwear.svg"] },
 };
 
 export const dynamic = "force-dynamic";
@@ -34,7 +45,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="id" className={`font-sans${tokens.mode === "dark" ? " theme-dark" : ""}`}>
-      <body style={style}>{children}</body>
+      <body style={style}><SkipLink />{children}</body>
     </html>
   );
 }

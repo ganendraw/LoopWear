@@ -71,3 +71,11 @@
 - **Business settings:** nilai default asumsi PRD 15%, 1 hari, denda 1×, jeda cuci 1 hari, keputusan 24 jam, dan bayar 120 menit. Perubahan baru dipakai booking berikutnya; snapshot pesanan lama dipertahankan.
 - **Audit:** editor konten, tema, master data, pengaturan, penyelesaian, refund, dan payout membuat AuditLog. Migrasi `20261229113000_master_option` menambah tabel additive; kedua migrasi fase ini diterapkan di DB lokal tanpa reset.
 - **Pengujian:** validasi CMS dan tema mendapat 2 unit test. Pengujian tidak mengubah transaksi database.
+
+## Fase 8
+
+- **Model 3D:** belum ada model GLB dari pemilik proyek, sehingga item default memakai galeri foto. Admin dapat unggah GLB versi 2 maksimum 5 MiB; magic header, versi, dan byte length divalidasi. Di detail item, model-viewer Google versi 4.4.0 baru dimuat saat disclosure dibuka dan foto tetap fallback. Development menyimpan file lokal; deployment memerlukan Cloudinary raw upload keys. Upload besar atau GLB invalid ditolak.
+- **SEO:** metadata root dan per-item, Open Graph lokal buatan proyek, `sitemap.xml` dari listing published/kategori aktif, `robots.txt` menutup rute akun/admin/API. `/terms` dan `/privacy` diberi noindex dan dikeluarkan dari sitemap karena isi legal masih draft.
+- **Loading/error/akses:** route-level loading skeleton, error boundary retry, not-found, reduced-motion skeleton, dan skip link keyboard. Halaman menggunakan landmark main dan label form yang ada.
+- **E2E dan Lighthouse:** 3 tes Playwright ditambahkan untuk landing, katalog, detail/OG, dan horizontal overflow 360 px. Percobaan runner gagal sebelum membuka browser karena Chromium headless shell tidak ada; unduh lewat jaringan berhenti pada 10%. HTTP smoke lokal membuktikan `/`, `/explore`, `/how-it-works`, `/terms`, `/privacy`, `/robots.txt`, `/sitemap.xml`, dan `/item/sample-01` semuanya 200. Lighthouse belum dijalankan, jadi target performa/aksesibilitas/SEO tidak diklaim tercapai.
+- **Deploy:** belum dilakukan karena tidak ada akun/domain/config deployment atau kredensial provider dari pemilik proyek.

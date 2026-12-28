@@ -134,6 +134,7 @@ model Item {
   deposit          Int
   color            String         @default("Multi")
   measurements     Json?
+  model3dUrl       String?
   status           String         @default("DRAFT")
   moderationReason String?
   placeholder      Boolean        @default(true)

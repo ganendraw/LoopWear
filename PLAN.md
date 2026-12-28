@@ -54,10 +54,11 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Fase dikerjakan beruruta
   - [x] Master kategori/ukuran/warna/kota, aturan bisnis dapat diubah, dashboard admin transaksi/komisi/keuangan, dan audit log.
   - [x] Lint, typecheck, 12 unit test, build; migrasi master data diterapkan tanpa reset; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
 - [ ] **Fase 8 — 3D dan poles**
-  - [ ] Viewer GLB opsional, lazy load, batas ukuran dan fallback ke foto.
-  - [ ] SEO metadata, sitemap, Open Graph, loading/empty/error state, aksesibilitas, performa, serta E2E.
-  - [ ] Verifikasi target Lighthouse bagian 13 dan siapkan deploy Vercel bila konfigurasi tersedia.
-  - [ ] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+  - [x] Viewer GLB opsional via lazy load, upload admin dibatasi 5 MB dan cek header GLB v2; foto tetap jadi fallback.
+  - [x] Metadata/Open Graph, sitemap dinamis produk/kategori, robots, loading/error/not-found, panduan cara kerja dan skip link aksesibilitas.
+  - [x] Tambah 3 tes Playwright publik/mobile dan jalankan HTTP smoke test (semua 200); lint, typecheck, 13 unit test, build lolos.
+  - [ ] Playwright E2E tidak dapat dijalankan: binary Chromium headless tidak tersedia dan download terhenti pada 10%; target Lighthouse belum terukur. Deploy Vercel belum disiapkan karena tidak ada konfigurasi akun/domain.
+  - [x] Perbarui `PLAN.md` dan `DECISIONS.md`; commit implementasi fase.
 
 ## Struktur folder yang direncanakan
 

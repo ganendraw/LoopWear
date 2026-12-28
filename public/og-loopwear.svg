@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f3f1eb"/>
+  <path d="M80 104h1040M80 526h1040" stroke="#d8d4ca" stroke-width="2"/>
+  <text x="80" y="244" fill="#27252c" font-family="Arial,sans-serif" font-size="34" letter-spacing="8">FROM YOUR CLOSET TO</text>
+  <text x="80" y="360" fill="#27252c" font-family="Arial,sans-serif" font-size="92" font-weight="600" letter-spacing="-5">someone else’s</text>
+  <text x="80" y="466" fill="#4579f5" font-family="Arial,sans-serif" font-size="92" font-weight="600" letter-spacing="-5">next look.</text>
+  <text x="905" y="564" fill="#27252c" font-family="Arial,sans-serif" font-size="30" font-weight="600">loop<tspan fill="#4579f5">wear</tspan></text>
+</svg>
