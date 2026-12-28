@@ -15,6 +15,7 @@ export async function SiteHeader() {
           <Link href="/explore">Collection</Link>
           {session.user.roles.includes("OWNER") && <Link href="/owner">Dashboard pemilik</Link>}
           {session.user.roles.includes("OWNER") && <Link href="/owner/bookings">Permintaan</Link>}
+          {session.user.roles.includes("OWNER") && <Link href="/owner/earnings">Pendapatan</Link>}
           {!session.user.roles.includes("OWNER") && !session.user.roles.includes("ADMIN") && <Link href="/owner/start">Jadi pemilik</Link>}
           {session.user.roles.includes("ADMIN") && <Link href="/admin">Admin</Link>}
           <Link href="/orders">Pesanan</Link>

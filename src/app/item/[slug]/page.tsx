@@ -11,6 +11,7 @@ import { getActiveSession } from "@/lib/authorization";
 import { getCatalogItem, getFeaturedItems } from "@/lib/catalog";
 import { todayInJakarta } from "@/lib/bookings";
 import { formatCalendarDate, formatRupiah } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
 
 type ItemPageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ bookingError?: string }> };
 
@@ -29,6 +30,7 @@ export default async function ItemPage({ params, searchParams }: ItemPageProps) 
   const [{ slug }, query, session] = await Promise.all([params, searchParams, getActiveSession()]);
   const item = await getCatalogItem(slug);
   if (!item) notFound();
+  const reviews = await prisma.review.findMany({ where: { booking: { itemId: item.id } }, include: { author: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 20 });
 
   const front = item.images.find((image) => image.view === "FRONT") ?? item.images[0];
   const back = item.images.find((image) => image.view === "BACK") ?? front;
@@ -72,6 +74,7 @@ export default async function ItemPage({ params, searchParams }: ItemPageProps) 
         <div><span className="eyebrow">Pemilik pakaian</span><h2>{item.owner.name}</h2><p>{item.owner.city ?? "Indonesia"} · anggota Loopwear</p></div>
         <Image alt="" aria-hidden="true" className="owner-card-mark" height={72} src={item.category.image ?? "/placeholders/dress.svg"} width={58} />
       </section>
+      <section className="detail-availability"><span className="eyebrow">Ulasan penyewa</span><h2>{reviews.length ? `${reviews.length} ulasan terverifikasi` : "Belum ada ulasan"}<span>.</span></h2>{reviews.length ? <div className="review-list">{reviews.map((review) => <article className="review-card" key={review.id}><strong>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</strong><p>{review.comment}</p><span>{review.author.name}</span></article>)}</div> : <p className="owner-muted">Ulasan muncul setelah transaksi selesai.</p>}</section>
       {related.length > 0 && (
         <section className="related-section">
           <div className="section-heading"><div><span className="eyebrow">Lihat juga</span><h2>Serupa dengan pilihanmu<span>.</span></h2></div><Link className="text-link" href={`/explore?category=${item.category.slug}`}>Semua {item.category.name}</Link></div>

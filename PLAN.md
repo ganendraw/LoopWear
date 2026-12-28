@@ -42,11 +42,12 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Fase dikerjakan beruruta
   - [x] Webhook signature key tervalidasi, order/nominal dicocokkan, notifikasi diproses idempoten dan hanya webhook yang mengubah status lunas.
   - [x] Checkout penyewa, penyimpanan nomor/alamat, privasi kontak sebelum PAID, email transaksi Resend idempotent dan logging lokal tanpa kredensial.
   - [x] Lint, typecheck, 10 unit test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
-- [ ] **Fase 6 — Penyelesaian**
-  - [ ] Foto kondisi saat serah terima dan pengembalian dengan validasi upload.
-  - [ ] Penanganan overdue/sengketa, refund deposit manual, saldo/payout pemilik manual dengan bukti, dan ulasan.
-  - [ ] Selesaikan skenario E2E transaksi sampai `COMPLETED` dan payout tercatat.
-  - [ ] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+- [x] **Fase 6 — Penyelesaian**
+  - [x] Upload foto kondisi PNG/WebP tervalidasi untuk serah-terima/pengembalian; masing-masing penyewa dan pemilik harus mengirim bukti.
+  - [x] Status overdue dievaluasi pada halaman booking; sengketa bisa diajukan penyewa dan diselesaikan admin.
+  - [x] Setelah kedua bukti kembali ada, admin menutup pesanan dan membuat refund deposit serta payout pending; admin mencatat potongan dan URL bukti transfer, pemilik melihat saldo, penyewa bisa memberi ulasan.
+  - [x] Lint, typecheck, 10 unit test, build; migrasi diterapkan tanpa reset; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+  - [ ] Skenario transaksi E2E penuh belum bisa dijalankan karena kredensial Midtrans sandbox belum tersedia.
 - [ ] **Fase 7 — CMS**
   - [ ] Editor konten section/banner/FAQ/testimoni/halaman statis dengan draft, preview, publish, validasi JSON Zod, dan revalidasi cache.
   - [ ] Editor tema dari token CSS, pilihan font, radius, logo, tema terang/gelap.

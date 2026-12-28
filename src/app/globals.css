@@ -482,6 +482,18 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .paid-contact { margin-top: 1.2rem; border-top: 1px solid var(--color-line); padding-top: .8rem; }
 .paid-contact h3 { font-family: var(--font-display); }
 .paid-contact p { overflow-wrap: anywhere; color: #625f66; font-size: .8rem; line-height: 1.5; }
+.condition-upload, .payout-proof-form { display: grid; gap: .65rem; margin-top: 1rem; border-top: 1px solid var(--color-line); padding-top: .9rem; }
+.condition-upload label, .payout-proof-form label { display: grid; gap: .4rem; color: #625f66; font-size: .7rem; }
+.condition-upload input, .payout-proof-form input, .payout-proof-form textarea, .payout-proof-form select { width: 100%; border: 1px solid #c8c3b8; border-radius: .2rem; background: #f8f7f3; padding: .65rem; color: var(--color-ink); font: inherit; }
+.condition-upload button { justify-self: start; border: 0; border-radius: .2rem; background: var(--color-accent); color: white; padding: .75rem 1rem; cursor: pointer; }
+.condition-upload button:disabled { opacity: .6; cursor: wait; }
+.condition-upload p { margin: 0; color: #625f66; font-size: .72rem; }
+.payout-proof-form button { justify-self: start; }
+.review-list { display: grid; gap: .8rem; }
+.review-card { border-top: 1px solid var(--color-line); padding: .8rem 0; }
+.review-card > strong { color: var(--color-accent); letter-spacing: .08em; }
+.review-card p { margin: .4rem 0; line-height: 1.55; }
+.review-card span { color: #625f66; font-size: .7rem; }
 
 @media (max-width: 1000px) {
   .header-tagline { display: none; }

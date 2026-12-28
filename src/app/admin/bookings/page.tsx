@@ -1,0 +1,13 @@
+import { adminCompleteBookingAction, adminResolveDisputeAction } from "@/app/actions/completion";
+import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { requireRole } from "@/lib/authorization";
+import { formatRupiah, formatStatus } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+export default async function AdminBookingsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
+  await requireRole("ADMIN");
+  const [bookings, query] = await Promise.all([prisma.booking.findMany({ where: { status: { in: ["RETURNED", "DISPUTED"] } }, include: { item: { select: { title: true } }, renter: { select: { name: true } }, conditionPhotos: { select: { stage: true, uploadedById: true } } }, orderBy: { updatedAt: "desc" }, take: 100 }), searchParams]);
+  return <main className="page-shell owner-dashboard"><SiteHeader /><section className="owner-page-heading"><div><span className="eyebrow">Admin · Penyelesaian</span><h1>Pesanan akhir<span>.</span></h1><p>Selesaikan pengembalian atau tinjau sengketa dan catat refund serta payout manual.</p></div></section>{query.error && <p className="owner-error">{query.error}</p>}{query.notice && <p className="owner-success">{query.notice}</p>}{bookings.length ? <div className="owner-booking-list">{bookings.map((booking) => { const returnUsers = new Set(booking.conditionPhotos.filter((photo) => photo.stage === "RETURN").map((photo) => photo.uploadedById)); const complete = adminCompleteBookingAction.bind(null, booking.id); const resolveCompleted = adminResolveDisputeAction.bind(null, booking.id, "completed"); const resolveCancelled = adminResolveDisputeAction.bind(null, booking.id, "cancelled"); return <article className="owner-booking-card" key={booking.id}><span className="eyebrow">{booking.code} · {booking.renter.name}</span><h2>{booking.item.title}</h2><p className={`status-pill status-${booking.status.toLowerCase()}`}>{formatStatus(booking.status)}</p><p>Foto pengembalian: {returnUsers.size}/2 pihak.</p><p>Refund maksimum {formatRupiah(booking.deposit)} · payout pemilik {formatRupiah(booking.ownerAmount)}</p>{booking.status === "RETURNED" ? <form action={complete}><Button type="submit">Selesaikan dan buat refund/payout</Button></form> : <div className="owner-booking-actions"><form action={resolveCompleted}><Button type="submit">Selesaikan sengketa</Button></form><form action={resolveCancelled}><Button variant="outline" type="submit">Batalkan penyelesaian</Button></form></div>}</article>; })}</div> : <div className="empty-results"><h2>Tidak ada pesanan yang menunggu penyelesaian.</h2></div>}</main>;
+}

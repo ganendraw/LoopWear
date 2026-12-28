@@ -54,3 +54,11 @@
 - **Kontak pesanan:** nomor telepon dan alamat ditulis hanya saat checkout dan hanya untuk booking penyewa sendiri. UI penyewa menampilkannya setelah status melewati pembayaran. Data tidak dimasukkan ke payload audit.
 - **Email:** permintaan booking, keputusan pemilik, dan pembayaran terkonfirmasi mengirim Resend dengan idempotency key tetap. Lokal tanpa Resend mencatat pratinjau di terminal. Kegagalan email tidak membatalkan transisi bisnis.
 - **Batas pengujian provider:** kredensial Midtrans dan Resend tidak tersedia. Unit signature/nominal dan build aplikasi lolos, tetapi request sandbox, webhook provider, serta inbox email sungguhan belum bisa diverifikasi sampai akun disiapkan.
+
+## Fase 6
+
+- **Foto kondisi:** kedua pihak wajib mengirim satu foto PNG/WebP maksimum 5 MB pada tahap serah-terima dan pengembalian. File diproses dengan sanitizer yang sama seperti upload listing dan memakai kuota upload per akun. Perubahan tahap booking otomatis hanya terjadi setelah pemilik dan penyewa sama-sama mengirim bukti.
+- **Overdue dan sengketa:** lewat tenggat pengembalian diproses saat halaman booking/pemilik dibuka (lazy evaluation). Penyewa bisa membuka sengketa pada booking yang telah dibayar; admin memilih resolusi selesai atau batal. Tidak ada refund otomatis untuk sengketa batal karena aturan biaya/potongan sengketa tidak ditentukan PRD.
+- **Refund deposit dan payout:** penyelesaian oleh admin membuat ledger PENDING untuk refund penuh deposit dan bagian pemilik. Admin dapat mengurangi refund dengan alasan dan menandai transfer manual; URL bukti transfer wajib untuk payout. Sistem tidak mengklaim transfer terjadi, hanya mencatat tindakan admin.
+- **Ulasan:** penyewa bisa memberi rating 1–5 dan teks setelah booking COMPLETED; satu ulasan per penyewa per booking. Ulasan tampil di halaman produk.
+- **Validasi alur:** migrasi `20261229100000_completion` menambah tabel tanpa menghapus data dan berhasil dijalankan di database lokal. Unit test tidak menguji transaksi dengan provider pembayaran nyata; E2E skenario penuh masih bergantung pada akun Midtrans sandbox.

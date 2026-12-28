@@ -94,5 +94,14 @@ export async function expireDueBookings(now = new Date()): Promise<number> {
     }
     if (candidates.length < 200) break;
   }
+  const overdueBefore = new Date(`${todayInJakarta(now)}T00:00:00.000Z`);
+  const overdueCandidates = await prisma.booking.findMany({ where: { status: "HANDED_OVER", endDate: { lt: overdueBefore } }, select: { id: true }, take: 500 });
+  for (const booking of overdueCandidates) {
+    const changed = await prisma.booking.updateMany({ where: { id: booking.id, status: "HANDED_OVER", endDate: { lt: overdueBefore } }, data: { status: transitionBooking("HANDED_OVER", "MARK_OVERDUE") } });
+    if (changed.count) {
+      await prisma.auditLog.create({ data: { actorId: "system", action: "BOOKING_MARKED_OVERDUE", entity: "Booking", entityId: booking.id } });
+      expired += changed.count;
+    }
+  }
   return expired;
 }
