@@ -88,13 +88,14 @@ export async function getCatalogPage(rawFilters: Partial<Record<keyof CatalogFil
       ? { pricePerDay: "desc" }
       : { createdAt: "desc" };
 
-  const [items, total, categories, sizes, colors, cities] = await Promise.all([
+  const [items, total, categories, sizes, colors, cities, masterOptions] = await Promise.all([
     prisma.item.findMany({ where, include: itemInclude, orderBy, take: pageSize, skip: (filters.page - 1) * pageSize }),
     prisma.item.count({ where }),
     prisma.category.findMany({ where: { active: true }, orderBy: { order: "asc" }, select: { name: true, slug: true } }),
     prisma.item.findMany({ where: { status: "PUBLISHED" }, distinct: ["size"], select: { size: true }, orderBy: { size: "asc" } }),
     prisma.item.findMany({ where: { status: "PUBLISHED" }, distinct: ["color"], select: { color: true }, orderBy: { color: "asc" } }),
     prisma.user.findMany({ where: { status: "ACTIVE", city: { not: null }, items: { some: { status: "PUBLISHED" } } }, distinct: ["city"], select: { city: true }, orderBy: { city: "asc" } }),
+    prisma.masterOption.findMany({ where: { active: true }, orderBy: { order: "asc" } }),
   ]);
 
   return {
@@ -102,9 +103,9 @@ export async function getCatalogPage(rawFilters: Partial<Record<keyof CatalogFil
     total,
     pages: Math.max(1, Math.ceil(total / pageSize)),
     categories,
-    sizes: sizes.map(({ size }) => size),
-    colors: colors.map(({ color }) => color),
-    cities: cities.flatMap(({ city }) => city ? [city] : []),
+    sizes: masterOptions.filter((option) => option.group === "size").map((option) => option.value).length ? masterOptions.filter((option) => option.group === "size").map((option) => option.value) : sizes.map(({ size }) => size),
+    colors: masterOptions.filter((option) => option.group === "color").map((option) => option.value).length ? masterOptions.filter((option) => option.group === "color").map((option) => option.value) : colors.map(({ color }) => color),
+    cities: masterOptions.filter((option) => option.group === "city").map((option) => option.value).length ? masterOptions.filter((option) => option.group === "city").map((option) => option.value) : cities.flatMap(({ city }) => city ? [city] : []),
     filters,
   };
 }

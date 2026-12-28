@@ -1,0 +1,13 @@
+import { saveThemeAction } from "@/app/actions/cms";
+import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { requireRole } from "@/lib/authorization";
+import { prisma } from "@/lib/prisma";
+import { getThemeTokens } from "@/lib/theme";
+
+export const dynamic = "force-dynamic";
+export default async function AdminThemePage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
+  await requireRole("ADMIN");
+  const [tokens, setting, query] = await Promise.all([getThemeTokens(), prisma.themeSetting.findUnique({ where: { id: "default" }, select: { logoUrl: true } }), searchParams]);
+  return <main className="page-shell owner-dashboard"><SiteHeader /><section className="owner-page-heading"><div><span className="eyebrow">Admin · Theme editor</span><h1>Warna & tipografi<span>.</span></h1><p>Simpan untuk menerbitkan token CSS ke seluruh halaman. Font dibatasi ke daftar yang tersedia.</p></div></section>{query.error && <p className="owner-error">{query.error}</p>}{query.notice && <p className="owner-success">{query.notice}</p>}<form action={saveThemeAction} className="theme-editor"><div className="theme-color-grid">{(["accent", "ink", "paper", "line"] as const).map((key) => <label key={key}>{key}<input defaultValue={tokens[key]} name={key} type="color" /></label>)}</div><label>Font judul<select defaultValue={tokens.displayFont} name="displayFont">{["Space Grotesk", "Manrope", "Arial"].map((font) => <option key={font}>{font}</option>)}</select></label><label>Font isi<select defaultValue={tokens.bodyFont} name="bodyFont">{["Manrope", "Space Grotesk", "Arial"].map((font) => <option key={font}>{font}</option>)}</select></label><label>Radius komponen<select defaultValue={tokens.radius} name="radius"><option value="sm">Sedikit membulat</option><option value="md">Membulat</option><option value="lg">Lebih membulat</option></select></label><label>Mode warna<select defaultValue={tokens.mode} name="mode"><option value="light">Terang</option><option value="dark">Gelap</option></select></label><label>URL logo (kosong untuk wordmark teks)<input defaultValue={setting?.logoUrl ?? ""} name="logoUrl" placeholder="https://…" type="url" /></label><div className="theme-preview" style={{ backgroundColor: tokens.paper, color: tokens.ink, borderColor: tokens.line, borderRadius: "var(--radius-ui)" }}><strong style={{ color: tokens.accent, fontFamily: tokens.displayFont }}>loopwear</strong><p style={{ fontFamily: tokens.bodyFont }}>Pratinjau token saat ini · button <span style={{ backgroundColor: tokens.accent, color: "white" }}>jelajahi</span></p></div><Button size="lg" type="submit">Terbitkan tema</Button></form></main>;
+}

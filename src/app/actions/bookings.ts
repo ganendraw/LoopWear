@@ -8,6 +8,7 @@ import { BookingError, createBookingRequest, expireDueBookings } from "@/lib/boo
 import { calculateBookingAmounts, transitionBooking } from "@/lib/booking-machine";
 import { prisma } from "@/lib/prisma";
 import { sendTransactionalEmail } from "@/lib/email";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 function bookingRedirect(itemSlug: string, message: string): never {
   const params = new URLSearchParams({ bookingError: message });
@@ -46,10 +47,11 @@ export async function ownerDecideBookingAction(bookingId: string, decision: "app
   const event = decision === "approve" ? "OWNER_APPROVE" : "OWNER_REJECT";
   let next;
   try { next = transitionBooking(booking.status, event); } catch { redirect("/owner/bookings?error=Pesanan%20sudah%20berubah%20atau%20kedaluwarsa"); }
+  const businessSettings = await getBusinessSettings();
   const shippingFee = decision === "approve" && booking.deliveryMethod === "DELIVERY" ? parsed.data.shippingFee : 0;
   const amounts = calculateBookingAmounts({ pricePerDay: booking.pricePerDaySnapshot, deposit: booking.deposit, shippingFee, commissionRate: booking.commissionRate, dayCount: Math.floor((booking.endDate.getTime() - booking.startDate.getTime()) / 86_400_000) + 1 });
   const result = await prisma.$transaction(async (tx) => {
-    const updated = await tx.booking.updateMany({ where: { id: booking.id, status: booking.status, expiresAt: { gt: new Date() } }, data: { status: next, shippingFee: decision === "approve" ? amounts.shippingFee : 0, total: decision === "approve" ? amounts.total : booking.total, commission: amounts.commission, ownerAmount: amounts.ownerAmount, expiresAt: decision === "approve" ? new Date(Date.now() + 2 * 60 * 60 * 1000) : booking.expiresAt, decisionReason: decision === "reject" ? (parsed.data.reason || null) : null } });
+    const updated = await tx.booking.updateMany({ where: { id: booking.id, status: booking.status, expiresAt: { gt: new Date() } }, data: { status: next, shippingFee: decision === "approve" ? amounts.shippingFee : 0, total: decision === "approve" ? amounts.total : booking.total, commission: amounts.commission, ownerAmount: amounts.ownerAmount, expiresAt: decision === "approve" ? new Date(Date.now() + businessSettings.paymentWindowMinutes * 60_000) : booking.expiresAt, decisionReason: decision === "reject" ? (parsed.data.reason || null) : null } });
     if (updated.count === 0) return false;
     await tx.auditLog.create({ data: { actorId: session.user.id, action: decision === "approve" ? "BOOKING_APPROVED" : "BOOKING_REJECTED", entity: "Booking", entityId: booking.id, diff: { status: next, shippingFee, reason: parsed.data.reason ?? null } } });
     return true;

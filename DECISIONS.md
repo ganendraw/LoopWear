@@ -62,3 +62,12 @@
 - **Refund deposit dan payout:** penyelesaian oleh admin membuat ledger PENDING untuk refund penuh deposit dan bagian pemilik. Admin dapat mengurangi refund dengan alasan dan menandai transfer manual; URL bukti transfer wajib untuk payout. Sistem tidak mengklaim transfer terjadi, hanya mencatat tindakan admin.
 - **Ulasan:** penyewa bisa memberi rating 1–5 dan teks setelah booking COMPLETED; satu ulasan per penyewa per booking. Ulasan tampil di halaman produk.
 - **Validasi alur:** migrasi `20261229100000_completion` menambah tabel tanpa menghapus data dan berhasil dijalankan di database lokal. Unit test tidak menguji transaksi dengan provider pembayaran nyata; E2E skenario penuh masih bergantung pada akun Midtrans sandbox.
+
+## Fase 7
+
+- **CMS section:** hanya tipe hero, FAQ, langkah, testimonial, dan ajakan pemilik yang diterima. JSON divalidasi dengan schema per tipe; draft tidak muncul di landing, publish/visibility/order memicu revalidasi. Editor mengizinkan edit JSON untuk section yang tersedia dan draft hero baru.
+- **Theme:** allowlist warna hex enam digit, font (Space Grotesk, Manrope, Arial), radius (sm/md/lg), dan mode terang/gelap. Perubahan diterbitkan langsung pada record theme; header logo dapat berupa URL HTTPS yang divalidasi dan gambar memakai Next Image unoptimized supaya domain bebas tanpa mengubah konfigurasi host.
+- **Master data:** kategori tetap pada tabel Category; ukuran/warna/kota disimpan di MasterOption dengan nilai nonaktif dipertahankan. Catalog filter memakai master options aktif bila tersedia, dan memakai nilai listing sebagai fallback untuk mempertahankan data lama.
+- **Business settings:** nilai default asumsi PRD 15%, 1 hari, denda 1×, jeda cuci 1 hari, keputusan 24 jam, dan bayar 120 menit. Perubahan baru dipakai booking berikutnya; snapshot pesanan lama dipertahankan.
+- **Audit:** editor konten, tema, master data, pengaturan, penyelesaian, refund, dan payout membuat AuditLog. Migrasi `20261229113000_master_option` menambah tabel additive; kedua migrasi fase ini diterapkan di DB lokal tanpa reset.
+- **Pengujian:** validasi CMS dan tema mendapat 2 unit test. Pengujian tidak mengubah transaksi database.

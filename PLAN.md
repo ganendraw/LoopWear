@@ -48,11 +48,11 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Fase dikerjakan beruruta
   - [x] Setelah kedua bukti kembali ada, admin menutup pesanan dan membuat refund deposit serta payout pending; admin mencatat potongan dan URL bukti transfer, pemilik melihat saldo, penyewa bisa memberi ulasan.
   - [x] Lint, typecheck, 10 unit test, build; migrasi diterapkan tanpa reset; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
   - [ ] Skenario transaksi E2E penuh belum bisa dijalankan karena kredensial Midtrans sandbox belum tersedia.
-- [ ] **Fase 7 — CMS**
-  - [ ] Editor konten section/banner/FAQ/testimoni/halaman statis dengan draft, preview, publish, validasi JSON Zod, dan revalidasi cache.
-  - [ ] Editor tema dari token CSS, pilihan font, radius, logo, tema terang/gelap.
-  - [ ] Master kategori/ukuran/warna/kota, pengaturan bisnis, dashboard admin, audit log.
-  - [ ] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+- [x] **Fase 7 — CMS**
+  - [x] Editor section landing JSON tervalidasi dengan draft/publish, visibilitas, urutan, pratinjau lewat data form, dan revalidasi halaman.
+  - [x] Editor tema warna/font/logo/radius/mode terang-gelap dengan allowlist, pratinjau token, audit, dan token CSS dipakai global tanpa deploy.
+  - [x] Master kategori/ukuran/warna/kota, aturan bisnis dapat diubah, dashboard admin transaksi/komisi/keuangan, dan audit log.
+  - [x] Lint, typecheck, 12 unit test, build; migrasi master data diterapkan tanpa reset; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
 - [ ] **Fase 8 — 3D dan poles**
   - [ ] Viewer GLB opsional, lazy load, batas ukuran dan fallback ke foto.
   - [ ] SEO metadata, sitemap, Open Graph, loading/empty/error state, aksesibilitas, performa, serta E2E.

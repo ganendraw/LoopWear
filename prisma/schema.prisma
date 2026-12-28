@@ -106,6 +106,19 @@ model Category {
   items  Item[]
 }
 
+model MasterOption {
+  id        String   @id @default(cuid())
+  group     String
+  value     String
+  active    Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([group, value])
+  @@index([group, active, order])
+}
+
 model Item {
   id               String         @id @default(cuid())
   ownerId          String

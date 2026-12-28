@@ -9,11 +9,14 @@ export const dynamic = "force-dynamic";
 
 export default async function NewOwnerItemPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireRole("OWNER");
-  const [categories, sizes, params] = await Promise.all([
+  const [categories, colors, sizes, params] = await Promise.all([
     prisma.category.findMany({ where: { active: true }, orderBy: { order: "asc" }, select: { id: true, name: true } }),
+    prisma.masterOption.findMany({ where: { active: true, group: { in: ["size", "color"] } }, orderBy: { order: "asc" } }),
     prisma.item.findMany({ where: { status: "PUBLISHED" }, distinct: ["size"], select: { size: true }, orderBy: { size: "asc" } }),
     searchParams,
   ]);
+  const sizeValues = colors.filter((option) => option.group === "size").map((option) => option.value);
+  const colorValues = colors.filter((option) => option.group === "color").map((option) => option.value);
   return (
     <main className="page-shell owner-dashboard">
       <SiteHeader />
@@ -24,8 +27,8 @@ export default async function NewOwnerItemPage({ searchParams }: { searchParams:
         <label>Deskripsi<textarea maxLength={3000} minLength={20} name="description" placeholder="Ceritakan bahan, potongan, dan momen yang cocok." required rows={5} /></label>
         <div className="owner-form-grid">
           <label>Kategori<select defaultValue="" name="categoryId" required><option disabled value="">Pilih kategori</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-          <label>Ukuran<input list="existing-sizes" maxLength={24} name="size" placeholder="Pilih atau ketik ukuran" required /><datalist id="existing-sizes">{sizes.map(({ size }) => <option key={size} value={size} />)}</datalist></label>
-          <label>Warna<input maxLength={40} name="color" placeholder="Contoh: Navy" required /></label>
+          <label>Ukuran<input list="existing-sizes" maxLength={24} name="size" placeholder="Pilih atau ketik ukuran" required /><datalist id="existing-sizes">{(sizeValues.length ? sizeValues : sizes.map(({ size }) => size)).map((size) => <option key={size} value={size} />)}</datalist></label>
+          <label>Warna<input list="existing-colors" maxLength={40} name="color" placeholder="Contoh: Navy" required /><datalist id="existing-colors">{colorValues.map((color) => <option key={color} value={color} />)}</datalist></label>
           <label>Kondisi<input maxLength={80} name="condition" placeholder="Contoh: Sangat baik" required /></label>
           <label>Harga sewa / hari (Rp)<input min="1000" name="pricePerDay" required step="1000" type="number" /></label>
           <label>Deposit (Rp)<input min="0" name="deposit" required step="1000" type="number" /></label>

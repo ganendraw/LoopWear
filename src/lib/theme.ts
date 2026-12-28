@@ -1,34 +1,29 @@
 import "server-only";
 
 import { z } from "zod";
+import { themeTokensSchema } from "@/lib/cms-validation";
 import { prisma } from "@/lib/prisma";
 
-const themeSchema = z.object({
-  accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  ink: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  paper: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  line: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  displayFont: z.enum(["Space Grotesk", "Manrope", "Arial"]),
-  bodyFont: z.enum(["Space Grotesk", "Manrope", "Arial"]),
-});
-
-const fallbackTheme = themeSchema.parse({
+const fallbackTheme = themeTokensSchema.parse({
   accent: "#4579F5",
   ink: "#27252C",
   paper: "#F3F1EB",
   line: "#D8D4CA",
   displayFont: "Space Grotesk",
   bodyFont: "Manrope",
+  radius: "sm",
+  mode: "light",
 });
 
-export type ThemeTokens = z.infer<typeof themeSchema>;
+export type ThemeTokens = z.infer<typeof themeTokensSchema>;
 
-export async function getThemeTokens(): Promise<ThemeTokens> {
+export async function getThemeTokens(): Promise<ThemeTokens & { logoUrl: string | null }> {
   try {
     const setting = await prisma.themeSetting.findUnique({ where: { id: "default" } });
-    const parsed = themeSchema.safeParse(setting?.tokens);
-    return parsed.success ? parsed.data : fallbackTheme;
+    const parsed = themeTokensSchema.safeParse(setting?.tokens);
+    const logo = z.string().url().safeParse(setting?.logoUrl);
+    return { ...(parsed.success ? parsed.data : fallbackTheme), logoUrl: logo.success ? logo.data : null };
   } catch {
-    return fallbackTheme;
+    return { ...fallbackTheme, logoUrl: null };
   }
 }

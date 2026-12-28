@@ -494,6 +494,24 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .review-card > strong { color: var(--color-accent); letter-spacing: .08em; }
 .review-card p { margin: .4rem 0; line-height: 1.55; }
 .review-card span { color: #625f66; font-size: .7rem; }
+.theme-editor { display: grid; max-width: 48rem; gap: 1rem; margin: 1.5rem 0 5rem; border: 1px solid var(--color-line); background: #eeece5; padding: clamp(1rem, 3vw, 2rem); }
+.theme-editor > label { display: grid; gap: .35rem; color: #625f66; font-size: .72rem; font-weight: 600; }
+.theme-editor select, .theme-editor input:not([type="color"]) { min-height: 2.8rem; border: 1px solid #c8c3b8; border-radius: .2rem; background: #f8f7f3; padding: .6rem; color: var(--color-ink); font: inherit; }
+.theme-color-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.theme-color-grid label { display: grid; gap: .35rem; color: #625f66; font-size: .7rem; text-transform: capitalize; }
+.theme-color-grid input { width: 100%; height: 2.8rem; border: 1px solid #c8c3b8; background: #f8f7f3; padding: .2rem; }
+.theme-preview { border: 1px solid; padding: 1rem; }
+.theme-preview strong { font-size: 1.4rem; }
+.theme-preview p { display: flex; align-items: center; gap: .5rem; font-size: .75rem; }
+.theme-preview p span { border-radius: .2rem; padding: .35rem .55rem; }
+.audit-diff { overflow: auto; max-height: 12rem; white-space: pre-wrap; overflow-wrap: anywhere; color: #625f66; font-size: .68rem; }
+button, .button, input, select, textarea { border-radius: var(--radius-ui, .2rem); }
+.theme-dark body { background: var(--color-paper); color: var(--color-ink); }
+.theme-dark .page-shell { background: var(--color-paper); }
+.theme-dark .owner-panel, .theme-dark .owner-booking-card, .theme-dark .order-summary, .theme-dark .checkout-panel, .theme-dark .theme-editor { background: #242228; color: var(--color-ink); }
+.theme-dark .booking-facts p span, .theme-dark .owner-panel > p, .theme-dark .detail-description, .theme-dark .owner-muted, .theme-dark .paid-contact p { color: #c2bdc7; }
+.theme-dark .site-header, .theme-dark .detail-breadcrumb, .theme-dark .booking-facts, .theme-dark .detail-availability, .theme-dark .review-card { border-color: var(--color-line); }
+.theme-dark input, .theme-dark select, .theme-dark textarea { background: #17161a; color: var(--color-ink); border-color: var(--color-line); }
 
 @media (max-width: 1000px) {
   .header-tagline { display: none; }

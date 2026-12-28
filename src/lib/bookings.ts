@@ -54,6 +54,9 @@ export async function createBookingRequest(input: unknown) {
       if (!defaults.success) throw new BookingError("Pengaturan komisi belum tersedia. Hubungi admin.");
       if (dayCount < defaults.data.minimumRentalDays) throw new BookingError(`Masa sewa minimum adalah ${defaults.data.minimumRentalDays} hari.`);
       const amounts = calculateBookingAmounts({ pricePerDay: item.pricePerDay, deposit: item.deposit, shippingFee: 0, commissionRate: defaults.data.commissionRate, dayCount });
+      const businessRow = await tx.appSetting.findUnique({ where: { key: "business-settings" }, select: { value: true } });
+      const business = z.object({ ownerDecisionHours: z.number().int().min(1).max(168) }).safeParse(businessRow?.value);
+      const decisionHours = business.success ? business.data.ownerDecisionHours : 24;
       const code = `LW-${data.startDate.replaceAll("-", "")}-${randomBytes(3).toString("hex").toUpperCase()}`;
       const booking = await tx.booking.create({
         data: {
@@ -65,7 +68,7 @@ export async function createBookingRequest(input: unknown) {
           deliveryMethod: data.deliveryMethod,
           pricePerDaySnapshot: item.pricePerDay,
           ...amounts,
-          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+          expiresAt: new Date(Date.now() + decisionHours * 60 * 60 * 1000),
         },
         select: { id: true, code: true, total: true, expiresAt: true },
       });

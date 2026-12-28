@@ -24,6 +24,8 @@ const stepSchema = z.object({ number: z.number().int().positive(), description: 
 const faqSchema = z.object({ question: z.string().min(1).max(180), answer: z.string().min(1).max(500) });
 const testimonialSchema = z.object({ label: z.string(), quote: z.string(), author: z.string(), placeholder: z.boolean() });
 const ownerCtaSchema = z.object({ eyebrow: z.string(), title: z.string(), description: z.string(), action: z.string() });
+const defaultTestimonial = { label: "Konten contoh", quote: "Pakaian favorit dapat menjalani lebih banyak cerita bersama komunitas.", author: "Contoh anggota Loopwear", placeholder: true };
+const defaultOwnerCta = { eyebrow: "Untuk pemilik", title: "Buka ruang untuk cerita berikutnya", description: "Bagikan pakaian yang jarang dipakai agar bisa dinikmati orang lain.", action: "Mulai jadi pemilik" };
 
 export async function getLandingData() {
   const [sections, categories, items, itemCount] = await Promise.all([
@@ -44,8 +46,8 @@ export async function getLandingData() {
     hero: heroSchema.parse(sectionByType("hero") ?? defaultHero),
     steps,
     faqs,
-    testimonial: testimonialSchema.parse(sectionByType("testimonial")),
-    ownerCta: ownerCtaSchema.parse(sectionByType("owner-cta")),
+    testimonial: testimonialSchema.parse(sectionByType("testimonial") ?? defaultTestimonial),
+    ownerCta: ownerCtaSchema.parse(sectionByType("owner-cta") ?? defaultOwnerCta),
     categories,
     items,
     itemCount,
