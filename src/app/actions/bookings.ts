@@ -7,6 +7,7 @@ import { requireRole, getActiveSession } from "@/lib/authorization";
 import { BookingError, createBookingRequest, expireDueBookings } from "@/lib/bookings";
 import { calculateBookingAmounts, transitionBooking } from "@/lib/booking-machine";
 import { prisma } from "@/lib/prisma";
+import { sendTransactionalEmail } from "@/lib/email";
 
 function bookingRedirect(itemSlug: string, message: string): never {
   const params = new URLSearchParams({ bookingError: message });
@@ -22,6 +23,8 @@ export async function createBookingAction(itemId: string, itemSlug: string, form
   if (!parsed.success) bookingRedirect(itemSlug, "Tanggal dan metode serah terima harus dipilih.");
   try {
     const booking = await createBookingRequest({ ...parsed.data, itemId, renterId: session.user.id });
+    const details = await prisma.booking.findUnique({ where: { id: booking.id }, include: { item: { select: { title: true, owner: { select: { email: true } } } }, renter: { select: { name: true } } } });
+    if (details) await sendTransactionalEmail({ to: details.item.owner.email, subject: "Permintaan sewa Loopwear baru", heading: "Ada permintaan sewa baru", body: `${details.renter.name} mengajukan sewa ${details.item.title} (${booking.code}).`, idempotencyKey: `booking-requested:${booking.code}:owner` }).catch((error: unknown) => console.error("Booking request email failed", error));
     revalidatePath("/orders");
     revalidatePath("/owner/bookings");
     redirect(`/orders/${booking.code}`);
@@ -38,7 +41,7 @@ export async function ownerDecideBookingAction(bookingId: string, decision: "app
   const schema = z.object({ shippingFee: z.preprocess((value) => value === "" || value === null || value === undefined ? 0 : value, z.coerce.number().int().min(0).max(5_000_000)), reason: z.string().trim().max(500).optional() });
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success || (decision === "reject" && parsed.success && parsed.data.reason && parsed.data.reason.length < 4)) redirect("/owner/bookings?error=Data%20ongkir%20atau%20alasan%20tidak%20valid");
-  const booking = await prisma.booking.findFirst({ where: { id: bookingId, item: { ownerId: session.user.id } } });
+  const booking = await prisma.booking.findFirst({ where: { id: bookingId, item: { ownerId: session.user.id } }, include: { item: { select: { title: true } }, renter: { select: { email: true } } } });
   if (!booking) redirect("/owner/bookings?error=Pesanan%20tidak%20ditemukan");
   const event = decision === "approve" ? "OWNER_APPROVE" : "OWNER_REJECT";
   let next;
@@ -52,6 +55,7 @@ export async function ownerDecideBookingAction(bookingId: string, decision: "app
     return true;
   });
   if (!result) redirect("/owner/bookings?error=Pesanan%20sudah%20berubah%20atau%20kedaluwarsa");
+  await sendTransactionalEmail({ to: booking.renter.email, subject: decision === "approve" ? "Permintaan sewamu disetujui" : "Pembaruan permintaan sewa", heading: decision === "approve" ? "Pesanan disetujui" : "Pesanan ditolak", body: decision === "approve" ? `Pemilik menyetujui ${booking.item.title}. Lanjutkan pembayaran sebelum tenggat pada halaman pesanan.` : `Pemilik belum dapat menerima permintaan ${booking.item.title}. ${parsed.data.reason ?? ""}`, idempotencyKey: `booking-decision:${booking.code}:${decision}` }).catch((error: unknown) => console.error("Booking decision email failed", error));
   revalidatePath("/owner/bookings");
   revalidatePath("/orders");
   revalidatePath(`/orders/${booking.code}`);

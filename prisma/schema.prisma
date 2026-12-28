@@ -22,20 +22,20 @@ enum BookingStatus {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  phone         String?
-  city          String?
-  roles         String[]  @default(["RENTER"])
-  status        String    @default("ACTIVE")
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  items         Item[]
+  id             String    @id
+  name           String
+  email          String    @unique
+  emailVerified  Boolean   @default(false)
+  image          String?
+  phone          String?
+  city           String?
+  roles          String[]  @default(["RENTER"])
+  status         String    @default("ACTIVE")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  items          Item[]
   renterBookings Booking[] @relation("BookingRenter")
 
   @@index([status])
@@ -71,8 +71,8 @@ model Account {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
-  @@index([userId])
   @@unique([providerId, accountId])
+  @@index([userId])
 }
 
 model Verification {
@@ -104,28 +104,28 @@ model Category {
 }
 
 model Item {
-  id           String   @id @default(cuid())
-  ownerId      String
-  owner        User     @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  categoryId   String
-  category     Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  title        String
-  slug         String   @unique
-  description  String
-  size         String
-  condition    String
-  pricePerDay  Int
-  deposit      Int
-  color        String   @default("Multi")
-  measurements Json?
-  status       String   @default("DRAFT")
+  id               String         @id @default(cuid())
+  ownerId          String
+  owner            User           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  categoryId       String
+  category         Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  title            String
+  slug             String         @unique
+  description      String
+  size             String
+  condition        String
+  pricePerDay      Int
+  deposit          Int
+  color            String         @default("Multi")
+  measurements     Json?
+  status           String         @default("DRAFT")
   moderationReason String?
-  placeholder  Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  images       ItemImage[]
-  availability Availability[]
-  bookings     Booking[]
+  placeholder      Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  images           ItemImage[]
+  availability     Availability[]
+  bookings         Booking[]
 
   @@index([ownerId, status])
   @@index([categoryId, status])
@@ -152,12 +152,35 @@ model Booking {
   ownerAmount         Int
   total               Int
   expiresAt           DateTime      @db.Timestamp(3)
+  deliveryAddress     String?
+  recipientPhone      String?
   createdAt           DateTime      @default(now()) @db.Timestamp(3)
   updatedAt           DateTime      @updatedAt @db.Timestamp(3)
+  payments            Payment[]
 
   @@index([renterId, status, createdAt])
   @@index([itemId, status, startDate, endDate])
   @@index([status, expiresAt])
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  bookingId       String
+  booking         Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  provider        String   @default("MIDTRANS")
+  providerOrderId String   @unique
+  attempt         Int
+  amount          Int
+  status          String   @default("CREATING")
+  snapToken       String?
+  redirectUrl     String?
+  transactionId   String?
+  rawPayload      Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([bookingId, attempt])
+  @@index([bookingId, status])
 }
 
 model ItemImage {
@@ -187,22 +210,22 @@ model Availability {
 }
 
 model ContentSection {
-  id      String   @id @default(cuid())
-  page    String
-  type    String
-  order   Int      @default(0)
-  data    Json
-  visible Boolean  @default(true)
-  status  String   @default("PUBLISHED")
+  id        String   @id @default(cuid())
+  page      String
+  type      String
+  order     Int      @default(0)
+  data      Json
+  visible   Boolean  @default(true)
+  status    String   @default("PUBLISHED")
   updatedAt DateTime @updatedAt
 
   @@index([page, status, order])
 }
 
 model ThemeSetting {
-  id       String   @id @default("default")
-  tokens   Json
-  logoUrl  String?
+  id        String   @id @default("default")
+  tokens    Json
+  logoUrl   String?
   updatedAt DateTime @updatedAt
 }
 

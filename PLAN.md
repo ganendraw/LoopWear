@@ -1,6 +1,6 @@
 # Loopwear — Rencana Implementasi
 
-Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Kerjakan satu fase per giliran dan tunggu instruksi **“lanjut”** setelah laporan tiap fase.
+Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Fase dikerjakan berurutan; setelah laporan fase, tunggu instruksi **“lanjut”** kecuali pengguna meminta pengerjaan beruntun.
 
 ## Checklist per fase
 
@@ -37,11 +37,11 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Kerjakan satu fase per g
   - [x] Persetujuan/penolakan pemilik, ongkir manual, timeout 24 jam untuk keputusan/2 jam untuk bayar, pembatalan sebelum bayar, daftar dan detail pesanan.
   - [x] Uji insert dua booking tumpang tindih dalam transaksi lokal: booking kedua ditolak; semua fixture di-rollback.
   - [x] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
-- [ ] **Fase 5 — Payment**
-  - [ ] Midtrans Snap sandbox dibuat server-side dengan nominal dari server.
-  - [ ] Webhook signature, pencocokan order/nominal, idempotensi, dan perubahan status hanya melalui webhook tervalidasi.
-  - [ ] Email transaksional Resend dan alur gagal/berhasil.
-  - [ ] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
+- [x] **Fase 5 — Payment**
+  - [x] Midtrans Snap redirect dibuat server-side dengan nominal/item dari server, order unik, reuse sesi pending, dan retry terbatas.
+  - [x] Webhook signature key tervalidasi, order/nominal dicocokkan, notifikasi diproses idempoten dan hanya webhook yang mengubah status lunas.
+  - [x] Checkout penyewa, penyimpanan nomor/alamat, privasi kontak sebelum PAID, email transaksi Resend idempotent dan logging lokal tanpa kredensial.
+  - [x] Lint, typecheck, 10 unit test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
 - [ ] **Fase 6 — Penyelesaian**
   - [ ] Foto kondisi saat serah terima dan pengembalian dengan validasi upload.
   - [ ] Penanganan overdue/sengketa, refund deposit manual, saldo/payout pemilik manual dengan bukti, dan ulasan.

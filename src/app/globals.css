@@ -468,6 +468,20 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .order-summary h2 { margin: .6rem 0 1rem; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 500; letter-spacing: -.07em; }
 .order-summary h2 span { color: var(--color-accent); }
 .order-summary .booking-facts { margin: 1rem 0; }
+.checkout-panel { max-width: 46rem; margin: 2rem auto 5rem; border: 1px solid var(--color-line); background: #eeece5; padding: clamp(1.2rem, 4vw, 3rem); }
+.checkout-panel h1 { margin: .65rem 0; font-family: var(--font-display); font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 500; letter-spacing: -.075em; line-height: .95; }
+.checkout-panel h1 span { color: var(--color-accent); }
+.checkout-panel > p { color: #625f66; line-height: 1.55; }
+.checkout-panel .booking-facts { margin: 1.5rem 0; }
+.checkout-form { display: grid; gap: 1rem; }
+.checkout-form > label:not(.checkout-agreement) { display: grid; gap: .4rem; font-size: .72rem; font-weight: 600; }
+.checkout-form input:not([type="checkbox"]), .checkout-form textarea { width: 100%; border: 1px solid #c8c3b8; border-radius: .2rem; background: #f8f7f3; color: var(--color-ink); padding: .75rem; font: inherit; }
+.checkout-agreement { display: flex; align-items: start; gap: .55rem; color: #625f66; font-size: .72rem; }
+.checkout-agreement input { margin-top: .15rem; accent-color: var(--color-accent); }
+.checkout-form button { width: 100%; background: var(--color-accent); color: white; }
+.paid-contact { margin-top: 1.2rem; border-top: 1px solid var(--color-line); padding-top: .8rem; }
+.paid-contact h3 { font-family: var(--font-display); }
+.paid-contact p { overflow-wrap: anywhere; color: #625f66; font-size: .8rem; line-height: 1.5; }
 
 @media (max-width: 1000px) {
   .header-tagline { display: none; }
@@ -567,6 +581,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .owner-booking-actions { grid-template-columns: 1fr; }
   .booking-facts { grid-template-columns: 1fr 1fr; }
   .order-detail-layout { grid-template-columns: 1fr; }
+  .owner-booking-actions { grid-template-columns: 1fr; }
   .order-product-image { max-height: 22rem; }
   .order-row { grid-template-columns: 1fr auto; }
   .order-row .owner-row-arrow { display: none; }

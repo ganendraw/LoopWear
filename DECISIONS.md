@@ -46,3 +46,11 @@
 - **Pengiriman manual:** penyewa memilih ambil sendiri atau kirim. Pemilik menetapkan ongkir ketika menyetujui permintaan; ongkir dan semua harga tetap integer Rupiah. Biaya sewa, deposit, komisi, bagian pemilik, dan total disimpan sebagai snapshot.
 - **Pembatalan:** fase ini menyediakan batal untuk `REQUESTED`/`APPROVED`; refund pembatalan yang sudah dibayar menunggu integrasi payment/refund di fase 5–6.
 - **Uji exclusion:** transaksi sementara memasukkan booking dengan rentang bertumpuk terhadap item demo, PostgreSQL menolak insert kedua, dan savepoint mengembalikan semua fixture tanpa perubahan permanen.
+
+## Fase 5
+
+- **Snap server redirect:** checkout membuat transaksi lewat API Snap server-side memakai harga booking tersimpan dan server key. Order memakai `<booking-code>-P<attempt>`; sesi `PENDING` yang masih ada dipakai kembali, percobaan gagal dibatasi lima kali. Client key divalidasi sebagai bagian konfigurasi Midtrans tetapi tidak dikirim ke browser karena alur memakai redirect hosted Snap.
+- **Verifikasi webhook:** mengikuti dokumentasi Midtrans saat implementasi: Signature Secret Key terpisah digunakan untuk SHA-512 `order_id + status_code + gross_amount + signature_secret`; order dan integer Rupiah harus cocok. Hanya capture/settlement dengan fraud status `accept` mengubah booking menjadi PAID. Sukses setelah booking tutup dicatat sebagai `LATE_SUCCESS` untuk tindak lanjut manual, tidak mengaktifkan booking.
+- **Kontak pesanan:** nomor telepon dan alamat ditulis hanya saat checkout dan hanya untuk booking penyewa sendiri. UI penyewa menampilkannya setelah status melewati pembayaran. Data tidak dimasukkan ke payload audit.
+- **Email:** permintaan booking, keputusan pemilik, dan pembayaran terkonfirmasi mengirim Resend dengan idempotency key tetap. Lokal tanpa Resend mencatat pratinjau di terminal. Kegagalan email tidak membatalkan transisi bisnis.
+- **Batas pengujian provider:** kredensial Midtrans dan Resend tidak tersedia. Unit signature/nominal dan build aplikasi lolos, tetapi request sandbox, webhook provider, serta inbox email sungguhan belum bisa diverifikasi sampai akun disiapkan.
