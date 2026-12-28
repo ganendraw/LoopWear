@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   };
 
   return (
-    <html lang="id">
+    <html lang="id" className="font-sans">
       <body style={style}>{children}</body>
     </html>
   );

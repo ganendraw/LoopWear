@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { buttonVariants } from "@/components/ui/button";
 import { getLandingHero } from "@/lib/content";
 
 export default async function HomePage() {
@@ -11,7 +12,7 @@ export default async function HomePage() {
         <span className="eyebrow">{hero.eyebrow}</span>
         <h1 id="home-title">{hero.title}</h1>
         <p>{hero.description}</p>
-        <p><Link className="primary-button" href="/explore">Jelajahi koleksi</Link></p>
+        <p><Link className={`${buttonVariants({ size: "lg" })} primary-button`} href="/register">Mulai di Loopwear</Link></p>
       </section>
     </main>
   );

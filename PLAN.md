@@ -5,7 +5,7 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Kerjakan satu fase per g
 ## Checklist per fase
 
 - [x] **Fase 1 — Fondasi**
-  - [x] Verifikasi dokumentasi resmi dan versi stabil Next.js 16, React 19, TypeScript, Tailwind CSS, Prisma, Better Auth, Zod, Vitest, dan toolchain terkait; versi dipin di `package.json` dan `package-lock.json`.
+  - [x] Verifikasi dokumentasi resmi dan versi stabil Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, Prisma, Better Auth, Zod, Vitest, dan toolchain terkait; versi dipin di `package.json` dan `package-lock.json`.
   - [x] Setup aplikasi, konfigurasi TypeScript strict, lint, typecheck, test, dan build.
   - [x] Skema PostgreSQL/Prisma, migrasi awal, dan seed idempoten (admin, pengguna, kategori, produk placeholder, konten, tema).
   - [x] Auth email/password, verifikasi email, reset password satu jam, sesi aman, logout, rate limit database, dan pemeriksaan peran server. Google OAuth siap dikonfigurasi jika kredensial tersedia.

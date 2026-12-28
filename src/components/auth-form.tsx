@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
 
 type AuthMode = "login" | "register" | "forgot" | "reset";
 
@@ -103,12 +104,11 @@ export function AuthForm({ mode, token, googleEnabled = false }: AuthFormProps) 
         </div>
       )}
       <p aria-live="polite" className="form-message" style={success ? { color: "#285d35" } : undefined}>{message}</p>
-      <button className="primary-button" disabled={busy || success} type="submit">
+      <Button className="h-12 w-full rounded-[.28rem] px-4" disabled={busy || success} size="lg" type="submit">
         {busy ? "Memproses…" : isLogin ? "Masuk" : isRegister ? "Buat akun" : isForgot ? "Kirim tautan reset" : "Simpan password baru"}
-      </button>
+      </Button>
       {isLogin && googleEnabled && (
-        <button
-          className="secondary-button"
+        <Button
           disabled={busy}
           onClick={async () => {
             setBusy(true);
@@ -116,10 +116,13 @@ export function AuthForm({ mode, token, googleEnabled = false }: AuthFormProps) 
             if (result.error) setMessage("Google sign-in belum tersedia. Coba masuk dengan email dan password.");
             setBusy(false);
           }}
+          className="h-12 w-full rounded-[.28rem] px-4"
+          size="lg"
+          variant="outline"
           type="button"
         >
           Lanjutkan dengan Google
-        </button>
+        </Button>
       )}
     </form>
   );

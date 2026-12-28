@@ -2,21 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
 
 export function LogoutButton() {
   const router = useRouter();
   return (
-    <button
-      className="eyebrow"
+    <Button
+      className="eyebrow h-auto rounded-none p-0 text-inherit"
       onClick={async () => {
         await authClient.signOut();
         router.replace("/");
         router.refresh();
       }}
-      style={{ border: 0, background: "transparent", cursor: "pointer", padding: 0 }}
+      variant="ghost"
       type="button"
     >
       Logout
-    </button>
+    </Button>
   );
 }
