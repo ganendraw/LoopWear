@@ -37,12 +37,13 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Fase dikerjakan beruruta
   - [x] Persetujuan/penolakan pemilik, ongkir manual, timeout 24 jam untuk keputusan/2 jam untuk bayar, pembatalan sebelum bayar, daftar dan detail pesanan.
   - [x] Uji insert dua booking tumpang tindih dalam transaksi lokal: booking kedua ditolak; semua fixture di-rollback.
   - [x] Lint, typecheck, test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
-- [x] **Fase 5 — Payment**
+- [ ] **Fase 5 — Payment**
   - [x] Midtrans Snap redirect dibuat server-side dengan nominal/item dari server, order unik, reuse sesi pending, dan retry terbatas.
   - [x] Webhook signature key tervalidasi, order/nominal dicocokkan, notifikasi diproses idempoten dan hanya webhook yang mengubah status lunas.
   - [x] Checkout penyewa, penyimpanan nomor/alamat, privasi kontak sebelum PAID, email transaksi Resend idempotent dan logging lokal tanpa kredensial.
   - [x] Lint, typecheck, 10 unit test, build; perbarui `PLAN.md` dan `DECISIONS.md`; commit.
-- [x] **Fase 6 — Penyelesaian**
+  - [ ] Bayar Midtrans sandbox sampai status `PAID`; menunggu akun/kredensial sandbox.
+- [ ] **Fase 6 — Penyelesaian**
   - [x] Upload foto kondisi PNG/WebP tervalidasi untuk serah-terima/pengembalian; masing-masing penyewa dan pemilik harus mengirim bukti.
   - [x] Status overdue dievaluasi pada halaman booking; sengketa bisa diajukan penyewa dan diselesaikan admin.
   - [x] Setelah kedua bukti kembali ada, admin menutup pesanan dan membuat refund deposit serta payout pending; admin mencatat potongan dan URL bukti transfer, pemilik melihat saldo, penyewa bisa memberi ulasan.
