@@ -58,7 +58,8 @@ Rencana ini mengikuti fase pada `Prd Loopwear.md` §14. Fase dikerjakan beruruta
   - [x] Viewer GLB opsional via lazy load, upload admin dibatasi 5 MB dan cek header GLB v2; foto tetap jadi fallback.
   - [x] Metadata/Open Graph, sitemap dinamis produk/kategori, robots, loading/error/not-found, panduan cara kerja dan skip link aksesibilitas.
   - [x] Tambah 3 tes Playwright publik/mobile dan jalankan HTTP smoke test (semua 200); lint, typecheck, 13 unit test, build lolos.
-  - [ ] Playwright E2E tidak dapat dijalankan: binary Chromium headless tidak tersedia dan download terhenti pada 10%; target Lighthouse belum terukur. Deploy Vercel belum disiapkan karena tidak ada konfigurasi akun/domain.
+  - [x] Tiga tes Playwright E2E publik/mobile lulus setelah Chromium terpasang dan DB lokal dihidupkan kembali.
+  - [ ] Target Lighthouse belum terukur. Deploy Vercel belum disiapkan karena tidak ada konfigurasi akun/domain.
   - [x] Perbarui `PLAN.md` dan `DECISIONS.md`; commit implementasi fase.
 
 ## Struktur folder yang direncanakan
